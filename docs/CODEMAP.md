@@ -27,7 +27,7 @@ app/
       ApproveSikController.php         # daftar SIK + tanda tangan senior manager/manager
       AdminNotificationController.php  # tandai notifikasi admin terbaca
       RolePermissionController.php     # Super Admin: daftar/edit/hapus Notification (nama historis)
-      UserPanelController.php          # Super Admin: CRUD user (password default 'password')
+      UserPanelController.php          # Super Admin: CRUD user (password default '@ohs123st')
       NewsController.php               # Super Admin: Master Data > Upload Berita (CRUD berita landing page)
     LandingController.php              # route '/': landing page + 6 berita aktif terbaru
   Support/

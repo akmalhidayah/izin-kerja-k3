@@ -37,7 +37,7 @@ php artisan tinker
 >>> $u->usertype = 'admin'; $u->role_id = App\Models\Role::where('name','Super Admin')->value('id'); $u->save();
 ```
 
-Setelah ada Super Admin, buat user lain lewat menu User Panel (`/admin/userpanel`, password default `password`). Email harus terverifikasi (`verified`); untuk lokal set `email_verified_at` lewat tinker atau gunakan `MAIL_MAILER=log` dan buka link dari `storage/logs/laravel.log`.
+Setelah ada Super Admin, buat user lain lewat menu User Panel (`/admin/userpanel`, password default `@ohs123st`). Email harus terverifikasi (`verified`); untuk lokal set `email_verified_at` lewat tinker atau gunakan `MAIL_MAILER=log` dan buka link dari `storage/logs/laravel.log`.
 
 ## 2. Perintah harian
 

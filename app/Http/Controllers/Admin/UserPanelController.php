@@ -3,13 +3,16 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use App\Models\Role;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 class UserPanelController extends Controller
 {
- public function index(Request $request)
+    public const DEFAULT_PASSWORD = '@ohs123st';
+
+    public function index(Request $request)
 {
     $query = User::with('role');
 
@@ -50,7 +53,7 @@ class UserPanelController extends Controller
             'email' => $request->email,
             'usertype' => $request->usertype,
             'role_id' => $request->role_id,
-            'password' => bcrypt('password'), // Default password, bisa diubah
+            'password' => Hash::make(self::DEFAULT_PASSWORD),
         ]);
 
         return redirect()->route('admin.userpanel.index')->with('success', 'User berhasil ditambahkan.');
