@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use App\Models\StepApproval;
 use App\Models\Upload;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -66,6 +67,17 @@ class UploadController extends Controller
 
     if (!$this->findAccessibleNotification($upload->notification_id)) {
         abort(403, 'Akses ditolak.');
+    }
+
+    if (!auth()->user()?->isAdmin()) {
+        $stepApproved = StepApproval::where('notification_id', $upload->notification_id)
+            ->where('step', $upload->step)
+            ->where('status', 'disetujui')
+            ->exists();
+
+        if ($stepApproved) {
+            return back()->with('error', 'Dokumen pada langkah yang sudah disetujui tidak dapat dihapus.');
+        }
     }
 
     if ($upload->file_path && Storage::disk('public')->exists($upload->file_path)) {

@@ -41,6 +41,22 @@
                         </div>
                     @endif
 
+                    @if(session('error'))
+                        <div class="bg-red-500 text-white p-2 rounded mb-4">
+                            {{ session('error') }}
+                        </div>
+                    @endif
+
+                    @if($errors->any())
+                        <div class="bg-red-50 border border-red-300 text-red-700 p-3 rounded mb-4 text-sm">
+                            <ul class="list-disc list-inside space-y-1">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
 <div class="flex flex-wrap justify-between items-center gap-4 text-sm text-gray-700 mb-4">
 
     <!-- LEFT -->
@@ -155,14 +171,7 @@
 @endif
 
 @if ($step['code'] === 'data_kontraktor')
-    @php
-        $prevStepCode = $steps[$index - 1]['code'] ?? null;
-        $prevStepApproved = $prevStepCode
-            ? (($stepGateStatuses[$prevStepCode] ?? null) === 'disetujui')
-            : true; // Step pertama tidak perlu cek
-    @endphp
-
-        @if (!$prevStepApproved)
+        @if (!$step['enabled'])
             <span class="text-[10px] text-gray-400 italic mt-1">Langkah perizinan harus dilakukan secara bertahap.</span>
         @else
             <div class="flex flex-col items-center space-y-2">
@@ -220,17 +229,11 @@
     @endif
 @if ($step['code'] === 'bpjs')
    @php
-    $prevStepCode = $steps[$index - 1]['code'] ?? null;
-
-    $prevStepApproved = $prevStepCode
-        ? (($stepGateStatuses[$prevStepCode] ?? null) === 'disetujui')
-        : true;
-
     $bpjsFiles = $uploadsByStep->get('bpjs', collect());
 @endphp
 
 
-    @if (!$prevStepApproved)
+    @if (!$step['enabled'])
         <span class="text-[10px] text-gray-400 italic mt-1">Langkah perizinan harus dilakukan secara bertahap.</span>
     @else
         <div class="flex flex-col items-center space-y-2">
@@ -241,13 +244,15 @@
                             class="bg-green-500 hover:bg-green-600 text-white text-[9px] px-3 py-[3px] rounded-full">
                             Lihat BPJS
                         </a>
-                        <form action="{{ route('upload.delete', $file->id) }}" method="POST" onsubmit="return confirm('Hapus file ini?')">
-                            @csrf
-                            @method('DELETE')
-                            <button class="text-red-500 text-[9px] px-2 py-[1px] border border-red-300 hover:bg-red-100 rounded-full">
-                                Hapus
-                            </button>
-                        </form>
+                        @if ($step['status'] !== 'done')
+                            <form action="{{ route('upload.delete', $file->id) }}" method="POST" onsubmit="return confirm('Hapus file ini?')">
+                                @csrf
+                                @method('DELETE')
+                                <button class="text-red-500 text-[9px] px-2 py-[1px] border border-red-300 hover:bg-red-100 rounded-full">
+                                    Hapus
+                                </button>
+                            </form>
+                        @endif
                     </div>
                 @endforeach
             @endif
@@ -275,14 +280,10 @@
 
     @if ($step['code'] === 'jsa')
     @php
-        $prevStepCode = $steps[$index - 1]['code'] ?? null;
-        $prevStepApproved = $prevStepCode
-            ? (($stepGateStatuses[$prevStepCode] ?? null) === 'disetujui')
-            : false;
         $label = 'Tambah Data'; // Default label
     @endphp
 
-    @if (!$prevStepApproved)
+    @if (!$step['enabled'])
         <span class="text-[10px] text-gray-400 italic mt-1">Langkah perizinan harus dilakukan secara bertahap.</span>
     @else
         <div class="flex flex-col items-center space-y-2">
@@ -330,12 +331,6 @@
 @endif
     @if ($step['code'] === 'working_permit')
        @php
-    $prevStepCode = $steps[$index - 1]['code'] ?? null;
-
-    $prevStepApproved = $notification
-        ? (($stepGateStatuses[$prevStepCode] ?? null) === 'disetujui')
-        : false;
-
     $permitUmum = $permits['umum'] ?? null;
     $permitGas = $permits['gaspanas'] ?? null;
     $permitAir = $permits['air'] ?? null;
@@ -354,7 +349,7 @@
 
 @endphp
 
-        @if (!$prevStepApproved)
+        @if (!$step['enabled'])
             <span class="text-[10px] text-gray-400 italic mt-1">
                 Langkah perizinan harus dilakukan secara bertahap.
             </span>
@@ -365,7 +360,7 @@
                     <div class="flex flex-col items-center">
                         <span class="text-[10px] text-gray-600 mb-1">Permit Umum</span>
                         <div class="flex gap-1">
-                            <a href="{{ route('working-permit.umum.preview', ['id' => $permitUmum->notification_id]) }}"
+                            <a href="{{ route('working-permit.umum.preview', ['id' => $permitUmum->notification_id]) }}" target="_blank" rel="noopener"
                                 class="bg-green-500 hover:bg-green-600 text-white p-1 rounded-full" title="Lihat PDF Umum">
                                 <i class="fas fa-file-pdf text-xs"></i>
                             </a>
@@ -397,7 +392,7 @@
 @if ($permitGas)
     <div class="flex items-center gap-2 text-[10px] text-gray-600">
         <span>Permit Gas Panas:</span>
-        <a href="{{ route('working-permit.gaspanas.preview', ['id' => $permitGas->notification_id]) }}"
+        <a href="{{ route('working-permit.gaspanas.preview', ['id' => $permitGas->notification_id]) }}" target="_blank" rel="noopener"
             class="bg-green-500 hover:bg-green-600 text-white p-1 rounded-full" title="Lihat PDF">
             <i class="fas fa-fire text-xs"></i>
         </a>
@@ -413,7 +408,7 @@
 @if ($permitAir)
     <div class="flex items-center gap-2 text-[10px] text-gray-600">
         <span>Permit Air:</span>
-        <a href="{{ route('working-permit.air.preview', ['id' => $permitAir->notification_id]) }}"
+        <a href="{{ route('working-permit.air.preview', ['id' => $permitAir->notification_id]) }}" target="_blank" rel="noopener"
             class="bg-green-500 hover:bg-green-600 text-white p-1 rounded-full" title="Lihat PDF">
             <i class="fas fa-water text-xs"></i>
         </a>
@@ -429,7 +424,7 @@
 @if ($permitKetinggian)
     <div class="flex items-center gap-2 text-[10px] text-gray-600">
         <span>Permit Ketinggian:</span>
-        <a href="{{ route('working-permit.ketinggian.preview', ['id' => $permitKetinggian->notification_id]) }}"
+        <a href="{{ route('working-permit.ketinggian.preview', ['id' => $permitKetinggian->notification_id]) }}" target="_blank" rel="noopener"
             class="bg-green-500 hover:bg-green-600 text-white p-1 rounded-full" title="Lihat PDF">
             <i class="fa-solid fa-person-falling text-xs"></i>
         </a>
@@ -445,7 +440,7 @@
 @if ($permitRuangTertutup)
     <div class="flex items-center gap-2 text-[10px] text-gray-600">
         <span>Permit Ruang Tertutup:</span>
-        <a href="{{ route('working-permit.ruangtertutup.preview', ['id' => $permitRuangTertutup->notification_id]) }}"
+        <a href="{{ route('working-permit.ruangtertutup.preview', ['id' => $permitRuangTertutup->notification_id]) }}" target="_blank" rel="noopener"
             class="bg-green-500 hover:bg-green-600 text-white p-1 rounded-full" title="Lihat PDF">
             <i class="fas fa-door-closed text-xs"></i>
         </a>
@@ -461,7 +456,7 @@
 @if ($permitPerancah)
     <div class="flex items-center gap-2 text-[10px] text-gray-600">
         <span>Permit Perancah:</span>
-        <a href="{{ route('working-permit.perancah.preview', ['id' => $permitPerancah->notification_id]) }}"
+        <a href="{{ route('working-permit.perancah.preview', ['id' => $permitPerancah->notification_id]) }}" target="_blank" rel="noopener"
             class="bg-green-500 hover:bg-green-600 text-white p-1 rounded-full" title="Lihat PDF">
             <i class="fa-solid fa-building text-xs"></i>
         </a>
@@ -477,7 +472,7 @@
 @if ($permitRisikoPanas)
     <div class="flex items-center gap-2 text-[10px] text-gray-600">
         <span>Permit Risiko Panas:</span>
-        <a href="{{ route('working-permit.risiko-panas.preview', ['id' => $permitRisikoPanas->notification_id]) }}"
+        <a href="{{ route('working-permit.risiko-panas.preview', ['id' => $permitRisikoPanas->notification_id]) }}" target="_blank" rel="noopener"
             class="bg-green-500 hover:bg-green-600 text-white p-1 rounded-full" title="Lihat PDF">
             <i class="fas fa-temperature-high text-xs"></i>
         </a>
@@ -492,7 +487,7 @@
 @if ($permitBeban)
     <div class="flex items-center gap-2 text-[10px] text-gray-600">
         <span>Permit Beban:</span>
-        <a href="{{ route('working-permit.beban.preview', ['id' => $permitBeban->notification_id]) }}"
+        <a href="{{ route('working-permit.beban.preview', ['id' => $permitBeban->notification_id]) }}" target="_blank" rel="noopener"
             class="bg-green-500 hover:bg-green-600 text-white p-1 rounded-full" title="Lihat PDF">
             <i class="fas fa-dumbbell text-xs"></i>
         </a>
@@ -507,7 +502,7 @@
 @if ($permitPenggalian)
     <div class="flex items-center gap-2 text-[10px] text-gray-600">
         <span>Permit Penggalian:</span>
-        <a href="{{ route('working-permit.penggalian.preview', ['id' => $permitPenggalian->notification_id]) }}"
+        <a href="{{ route('working-permit.penggalian.preview', ['id' => $permitPenggalian->notification_id]) }}" target="_blank" rel="noopener"
             class="bg-green-500 hover:bg-green-600 text-white p-1 rounded-full" title="Lihat PDF">
            <i class="fas fa-digging text-xs"></i>
 
@@ -523,7 +518,7 @@
 @if ($permitPengangkatan)
     <div class="flex items-center gap-2 text-[10px] text-gray-600">
         <span>Permit Pengangkatan:</span>
-        <a href="{{ route('working-permit.pengangkatan.preview', ['id' => $permitPengangkatan->notification_id]) }}"
+        <a href="{{ route('working-permit.pengangkatan.preview', ['id' => $permitPengangkatan->notification_id]) }}" target="_blank" rel="noopener"
             class="bg-green-500 hover:bg-green-600 text-white p-1 rounded-full" title="Lihat PDF">
 <i class="fas fa-anchor text-xs"></i>
         </a>
@@ -538,7 +533,7 @@
 @if ($permitListrikTeganganTinggi)
     <div class="flex items-center gap-2 text-[10px] text-gray-600">
         <span>Permit Listrik Tegangan Tinggi:</span>
-        <a href="{{ route('working-permit.listrik-tegangan-tinggi.preview', ['id' => $permitListrikTeganganTinggi->notification_id]) }}"
+        <a href="{{ route('working-permit.listrik-tegangan-tinggi.preview', ['id' => $permitListrikTeganganTinggi->notification_id]) }}" target="_blank" rel="noopener"
             class="rounded-full bg-green-500 p-1 text-white hover:bg-green-600" title="Lihat PDF">
             <i class="fas fa-bolt text-xs"></i>
         </a>
@@ -562,17 +557,16 @@
                         <i class="fas fa-plus text-xs"></i>
                     </button>
                 </div>
+
+                @if ($step['status'] === 'revisi' && !empty($stepNotes['working_permit']))
+                    <p class="text-[10px] text-red-600 italic mt-1">Catatan: {{ $stepNotes['working_permit'] }}</p>
+                @endif
             </div>
         @endif
     @endif
 
     @if ($step['code'] === 'fakta_integritas')
-        @php
-                        $prevStepCode = $steps[$index - 1]['code'] ?? null;
-            $prevStepApproved = ($stepGateStatuses[$prevStepCode] ?? null) === 'disetujui';
-        @endphp
-
-        @if (!$prevStepApproved)
+        @if (!$step['enabled'])
             <span class="text-[10px] text-gray-400 italic mt-1">Langkah perizinan harus dilakukan secara bertahap.</span>
         @else
             @if ($notification)
@@ -582,14 +576,16 @@
                             class="flex items-center gap-1 bg-green-500 hover:bg-green-600 text-white text-[9px] px-3 py-[3px] rounded-full">
                             Lihat Fakta Integritas
                         </a>
-                        <form action="{{ route('upload.delete', $faktaFile->id) }}" method="POST"
-                            onsubmit="return confirm('Hapus file ini?')">
-                            @csrf
-                            @method('DELETE')
-                            <button class="text-red-500 text-[9px] px-2 py-[1px] border border-red-300 hover:bg-red-100 rounded-full">
-                                Hapus
-                            </button>
-                        </form>
+                        @if ($step['status'] !== 'done')
+                            <form action="{{ route('upload.delete', $faktaFile->id) }}" method="POST"
+                                onsubmit="return confirm('Hapus file ini?')">
+                                @csrf
+                                @method('DELETE')
+                                <button class="text-red-500 text-[9px] px-2 py-[1px] border border-red-300 hover:bg-red-100 rounded-full">
+                                    Hapus
+                                </button>
+                            </form>
+                        @endif
                     </div>
                 @else
                     <button @click="activeModal = 'modal-{{ $step['code'] }}'"
@@ -612,12 +608,7 @@
         @endif
     @endif
     @if ($step['code'] === 'sertifikasi_ak3')
-        @php
-                        $prevStepCode = $steps[$index - 1]['code'] ?? null;
-            $prevStepApproved = ($stepGateStatuses[$prevStepCode] ?? null) === 'disetujui';
-        @endphp
-
-        @if (!$prevStepApproved)
+        @if (!$step['enabled'])
             <span class="text-[10px] text-gray-400 italic mt-1">Langkah perizinan harus dilakukan secara bertahap.</span>
         @else
             @if ($notification)
@@ -627,14 +618,16 @@
                             class="flex items-center gap-1 bg-green-500 hover:bg-green-600 text-white text-[9px] px-3 py-[3px] rounded-full">
                             Lihat Sertifikasi AK3
                         </a>
-                        <form action="{{ route('upload.delete', $ak3File->id) }}" method="POST"
-                            onsubmit="return confirm('Hapus file ini?')">
-                            @csrf
-                            @method('DELETE')
-                            <button class="text-red-500 text-[9px] px-2 py-[1px] border border-red-300 hover:bg-red-100 rounded-full">
-                                Hapus
-                            </button>
-                        </form>
+                        @if ($step['status'] !== 'done')
+                            <form action="{{ route('upload.delete', $ak3File->id) }}" method="POST"
+                                onsubmit="return confirm('Hapus file ini?')">
+                                @csrf
+                                @method('DELETE')
+                                <button class="text-red-500 text-[9px] px-2 py-[1px] border border-red-300 hover:bg-red-100 rounded-full">
+                                    Hapus
+                                </button>
+                            </form>
+                        @endif
                     </div>
                 @else
                     <button @click="activeModal = 'modal-{{ $step['code'] }}'"
@@ -658,17 +651,10 @@
     @endif
 @if ($step['code'] === 'ktp')
   @php
-    $notifId = $notification?->id;
-    $prevStepCode = $steps[$index - 1]['code'] ?? null;
-
-    $prevStepApproved = $notifId && $prevStepCode
-        ? (($stepGateStatuses[$prevStepCode] ?? null) === 'disetujui')
-        : false;
-
     $ktpFiles = $uploadsByStep->get('ktp', collect());
 @endphp
 
-    @if (!$prevStepApproved)
+    @if (!$step['enabled'])
         <span class="text-[10px] text-gray-400 italic mt-1">
             Langkah perizinan harus dilakukan secara bertahap.
         </span>
@@ -680,14 +666,16 @@
                         class="bg-green-500 hover:bg-green-600 text-white text-[9px] px-3 py-[3px] rounded-full">
                         Lihat KTP
                     </a>
-                    <form action="{{ route('upload.delete', $file->id) }}" method="POST"
-                        onsubmit="return confirm('Hapus file ini?')">
-                        @csrf
-                        @method('DELETE')
-                        <button class="text-red-500 text-[9px] px-2 py-[1px] border border-red-300 hover:bg-red-100 rounded-full">
-                            Hapus
-                        </button>
-                    </form>
+                    @if ($step['status'] !== 'done')
+                        <form action="{{ route('upload.delete', $file->id) }}" method="POST"
+                            onsubmit="return confirm('Hapus file ini?')">
+                            @csrf
+                            @method('DELETE')
+                            <button class="text-red-500 text-[9px] px-2 py-[1px] border border-red-300 hover:bg-red-100 rounded-full">
+                                Hapus
+                            </button>
+                        </form>
+                    @endif
                 </div>
             @endforeach
 
@@ -714,12 +702,7 @@
 
 
     @if ($step['code'] === 'surat_kesehatan')
-        @php
-                        $prevStepCode = $steps[$index - 1]['code'] ?? null;
-            $prevStepApproved = ($stepGateStatuses[$prevStepCode] ?? null) === 'disetujui';
-        @endphp
-
-        @if (!$prevStepApproved)
+        @if (!$step['enabled'])
             <span class="text-[10px] text-gray-400 italic mt-1">Langkah perizinan harus dilakukan secara bertahap.</span>
         @else
             @if ($notification)
@@ -729,14 +712,16 @@
                             class="flex items-center gap-1 bg-green-500 hover:bg-green-600 text-white text-[9px] px-3 py-[3px] rounded-full">
                             Lihat Surat Kesehatan
                         </a>
-                        <form action="{{ route('upload.delete', $suratKesehatanFile->id) }}" method="POST"
-                            onsubmit="return confirm('Hapus file ini?')">
-                            @csrf
-                            @method('DELETE')
-                            <button class="text-red-500 text-[9px] px-2 py-[1px] border border-red-300 hover:bg-red-100 rounded-full">
-                                Hapus
-                            </button>
-                        </form>
+                        @if ($step['status'] !== 'done')
+                            <form action="{{ route('upload.delete', $suratKesehatanFile->id) }}" method="POST"
+                                onsubmit="return confirm('Hapus file ini?')">
+                                @csrf
+                                @method('DELETE')
+                                <button class="text-red-500 text-[9px] px-2 py-[1px] border border-red-300 hover:bg-red-100 rounded-full">
+                                    Hapus
+                                </button>
+                            </form>
+                        @endif
                     </div>
                 @else
                     <button @click="activeModal = 'modal-{{ $step['code'] }}'"
@@ -759,12 +744,7 @@
         @endif
     @endif
     @if ($step['code'] === 'struktur_organisasi')
-        @php
-                        $prevStepCode = $steps[$index - 1]['code'] ?? null;
-            $prevStepApproved = ($stepGateStatuses[$prevStepCode] ?? null) === 'disetujui';
-        @endphp
-
-        @if (!$prevStepApproved)
+        @if (!$step['enabled'])
             <span class="text-[10px] text-gray-400 italic mt-1">Langkah perizinan harus dilakukan secara bertahap.</span>
         @else
             @if ($notification)
@@ -774,14 +754,16 @@
                             class="flex items-center gap-1 bg-green-500 hover:bg-green-600 text-white text-[9px] px-3 py-[3px] rounded-full">
                             Lihat Struktur Organisasi
                         </a>
-                        <form action="{{ route('upload.delete', $strukturFile->id) }}" method="POST"
-                            onsubmit="return confirm('Hapus file ini?')">
-                            @csrf
-                            @method('DELETE')
-                            <button class="text-red-500 text-[9px] px-2 py-[1px] border border-red-300 hover:bg-red-100 rounded-full">
-                                Hapus
-                            </button>
-                        </form>
+                        @if ($step['status'] !== 'done')
+                            <form action="{{ route('upload.delete', $strukturFile->id) }}" method="POST"
+                                onsubmit="return confirm('Hapus file ini?')">
+                                @csrf
+                                @method('DELETE')
+                                <button class="text-red-500 text-[9px] px-2 py-[1px] border border-red-300 hover:bg-red-100 rounded-full">
+                                    Hapus
+                                </button>
+                            </form>
+                        @endif
                     </div>
                 @else
                     <button @click="activeModal = 'modal-{{ $step['code'] }}'"
@@ -804,12 +786,7 @@
         @endif
     @endif
     @if ($step['code'] === 'post_test')
-        @php
-                        $prevStepCode = $steps[$index - 1]['code'] ?? null;
-            $prevStepApproved = ($stepGateStatuses[$prevStepCode] ?? null) === 'disetujui';
-        @endphp
-
-        @if (!$prevStepApproved)
+        @if (!$step['enabled'])
             <span class="text-[10px] text-gray-400 italic mt-1">Langkah perizinan harus dilakukan secara bertahap.</span>
         @else
             @if ($notification)
@@ -819,14 +796,16 @@
                             class="flex items-center gap-1 bg-green-500 hover:bg-green-600 text-white text-[9px] px-3 py-[3px] rounded-full">
                             Lihat Dokumen
                         </a>
-                        <form action="{{ route('upload.delete', $postTestFile->id) }}" method="POST"
-                            onsubmit="return confirm('Hapus file ini?')">
-                            @csrf
-                            @method('DELETE')
-                            <button class="text-red-500 text-[9px] px-2 py-[1px] border border-red-300 hover:bg-red-100 rounded-full">
-                                Hapus
-                            </button>
-                        </form>
+                        @if ($step['status'] !== 'done')
+                            <form action="{{ route('upload.delete', $postTestFile->id) }}" method="POST"
+                                onsubmit="return confirm('Hapus file ini?')">
+                                @csrf
+                                @method('DELETE')
+                                <button class="text-red-500 text-[9px] px-2 py-[1px] border border-red-300 hover:bg-red-100 rounded-full">
+                                    Hapus
+                                </button>
+                            </form>
+                        @endif
                     </div>
                 @else
                     <button @click="activeModal = 'modal-{{ $step['code'] }}'"
@@ -851,12 +830,10 @@
     @endif
   @if ($step['code'] === 'surat_izin_kerja') {{-- atau 13 jika urutan 1-based --}}
     @php
-        $prevStepCode = $steps[$index - 1]['code'] ?? null;
-        $prevStepApproved = ($stepGateStatuses[$prevStepCode] ?? null) === 'disetujui';
         $statusSik = $stepGateStatuses['sik'] ?? null;
     @endphp
 
-    @if (!$prevStepApproved)
+    @if (!$step['enabled'])
         <span class="text-[10px] text-gray-400 italic mt-1">Menunggu Surat Penyelesaian Pekerjaan dari K3 Semen Tonasa</span>
     @else
         @if ($statusSik === 'disetujui')
@@ -872,12 +849,7 @@
 
 
     @if ($step['code'] === 'bukti_serah_terima')
-        @php
-                        $prevStepCode = $steps[$index - 1]['code'] ?? null;
-            $prevStepApproved = ($stepGateStatuses[$prevStepCode] ?? null) === 'disetujui';
-        @endphp
-
-        @if (!$prevStepApproved)
+        @if (!$step['enabled'])
             <span class="text-[10px] text-gray-400 italic mt-1">Langkah perizinan harus dilakukan secara bertahap.</span>
         @else
             @if ($notification)
@@ -887,14 +859,16 @@
                             class="flex items-center gap-1 bg-green-500 hover:bg-green-600 text-white text-[9px] px-3 py-[3px] rounded-full">
                             Lihat Bukti Serah Terima
                         </a>
-                        <form action="{{ route('upload.delete', $buktiSerahFile->id) }}" method="POST"
-                            onsubmit="return confirm('Hapus file ini?')">
-                            @csrf
-                            @method('DELETE')
-                            <button class="text-red-500 text-[9px] px-2 py-[1px] border border-red-300 hover:bg-red-100 rounded-full">
-                                Hapus
-                            </button>
-                        </form>
+                        @if ($step['status'] !== 'done')
+                            <form action="{{ route('upload.delete', $buktiSerahFile->id) }}" method="POST"
+                                onsubmit="return confirm('Hapus file ini?')">
+                                @csrf
+                                @method('DELETE')
+                                <button class="text-red-500 text-[9px] px-2 py-[1px] border border-red-300 hover:bg-red-100 rounded-full">
+                                    Hapus
+                                </button>
+                            </form>
+                        @endif
                     </div>
                 @else
                     <button @click="activeModal = 'modal-{{ $step['code'] }}'"

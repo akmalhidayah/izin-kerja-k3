@@ -44,6 +44,16 @@
                     </div>
                 @endif
 
+                @if($errors->any())
+                    <div class="bg-red-50 border border-red-300 text-red-700 p-3 rounded mb-4 text-sm">
+                        <ul class="list-disc list-inside space-y-1">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
             <div class="flex flex-wrap justify-between items-center gap-4 text-sm text-gray-700 mb-4">
 
     <!-- LEFT -->
@@ -224,6 +234,9 @@
     $permitPenggalian = $permits['penggalian'] ?? null;
     $permitPengangkatan = $permits['pengangkatan'] ?? null;
     $permitListrikTeganganTinggi = $permits['listrik-tegangan-tinggi'] ?? null;
+
+    $permitUmumDetail = $renderPermitFormsEagerly ? $permitUmum?->detail : null;
+    $permitUmumClosure = $renderPermitFormsEagerly ? $permitUmum?->closure : null;
 @endphp
 
                                     @if (!$step['enabled'])
@@ -234,7 +247,7 @@
                                                 <div class="flex flex-col items-center">
                                                     <span class="text-[10px] text-gray-600 mb-1">Permit Umum</span>
                                                     <div class="flex gap-1">
-                                                        <a href="{{ route('working-permit.umum.preview', ['id' => $permitUmum->notification_id]) }}"
+                                                        <a href="{{ route('working-permit.umum.preview', ['id' => $permitUmum->notification_id]) }}" target="_blank" rel="noopener"
                                                             class="bg-green-500 hover:bg-green-600 text-white p-1 rounded-full" title="Lihat PDF Umum">
                                                             <i class="fas fa-file-pdf text-xs"></i>
                                                         </a>
@@ -265,7 +278,7 @@
                                             @if ($permitGas)
                                                 <div class="flex items-center gap-2 text-[10px] text-gray-600">
                                                     <span>Permit Gas Panas:</span>
-                                                    <a href="{{ route('working-permit.gaspanas.preview', ['id' => $permitGas->notification_id]) }}"
+                                                    <a href="{{ route('working-permit.gaspanas.preview', ['id' => $permitGas->notification_id]) }}" target="_blank" rel="noopener"
                                                         class="bg-green-500 hover:bg-green-600 text-white p-1 rounded-full" title="Lihat PDF">
                                                         <i class="fas fa-fire text-xs"></i>
                                                     </a>
@@ -280,7 +293,7 @@
                                             @if ($permitAir)
                                                 <div class="flex items-center gap-2 text-[10px] text-gray-600">
                                                     <span>Permit Air:</span>
-                                                    <a href="{{ route('working-permit.air.preview', ['id' => $permitAir->notification_id]) }}"
+                                                    <a href="{{ route('working-permit.air.preview', ['id' => $permitAir->notification_id]) }}" target="_blank" rel="noopener"
                                                         class="bg-green-500 hover:bg-green-600 text-white p-1 rounded-full" title="Lihat PDF">
                                                         <i class="fas fa-water text-xs"></i>
                                                     </a>
@@ -295,7 +308,7 @@
                                             @if ($permitKetinggian)
                                                 <div class="flex items-center gap-2 text-[10px] text-gray-600">
                                                     <span>Permit Ketinggian:</span>
-                                                    <a href="{{ route('working-permit.ketinggian.preview', ['id' => $permitKetinggian->notification_id]) }}"
+                                                    <a href="{{ route('working-permit.ketinggian.preview', ['id' => $permitKetinggian->notification_id]) }}" target="_blank" rel="noopener"
                                                         class="bg-green-500 hover:bg-green-600 text-white p-1 rounded-full" title="Lihat PDF">
                                                         <i class="fa-solid fa-person-falling text-xs"></i>
                                                     </a>
@@ -310,7 +323,7 @@
                                             @if ($permitRuangTertutup)
                                                 <div class="flex items-center gap-2 text-[10px] text-gray-600">
                                                     <span>Permit Ruang Tertutup:</span>
-                                                    <a href="{{ route('working-permit.ruangtertutup.preview', ['id' => $permitRuangTertutup->notification_id]) }}"
+                                                    <a href="{{ route('working-permit.ruangtertutup.preview', ['id' => $permitRuangTertutup->notification_id]) }}" target="_blank" rel="noopener"
                                                         class="bg-green-500 hover:bg-green-600 text-white p-1 rounded-full" title="Lihat PDF">
                                                         <i class="fas fa-door-closed text-xs"></i>
                                                     </a>
@@ -325,7 +338,7 @@
                                             @if ($permitPerancah)
                                                 <div class="flex items-center gap-2 text-[10px] text-gray-600">
                                                     <span>Permit Perancah:</span>
-                                                    <a href="{{ route('working-permit.perancah.preview', ['id' => $permitPerancah->notification_id]) }}"
+                                                    <a href="{{ route('working-permit.perancah.preview', ['id' => $permitPerancah->notification_id]) }}" target="_blank" rel="noopener"
                                                         class="bg-green-500 hover:bg-green-600 text-white p-1 rounded-full" title="Lihat PDF">
                                                         <i class="fa-solid fa-building text-xs"></i>
                                                     </a>
@@ -340,7 +353,7 @@
                                             @if ($permitRisikoPanas)
                                                 <div class="flex items-center gap-2 text-[10px] text-gray-600">
                                                     <span>Permit Risiko Panas:</span>
-                                                    <a href="{{ route('working-permit.risiko-panas.preview', ['id' => $permitRisikoPanas->notification_id]) }}"
+                                                    <a href="{{ route('working-permit.risiko-panas.preview', ['id' => $permitRisikoPanas->notification_id]) }}" target="_blank" rel="noopener"
                                                         class="bg-green-500 hover:bg-green-600 text-white p-1 rounded-full" title="Lihat PDF">
                                                         <i class="fas fa-temperature-high text-xs"></i>
                                                     </a>
@@ -355,7 +368,7 @@
                                             @if ($permitBeban)
                                                 <div class="flex items-center gap-2 text-[10px] text-gray-600">
                                                     <span>Permit Beban:</span>
-                                                    <a href="{{ route('working-permit.beban.preview', ['id' => $permitBeban->notification_id]) }}"
+                                                    <a href="{{ route('working-permit.beban.preview', ['id' => $permitBeban->notification_id]) }}" target="_blank" rel="noopener"
                                                         class="bg-green-500 hover:bg-green-600 text-white p-1 rounded-full" title="Lihat PDF">
                                                         <i class="fas fa-dumbbell text-xs"></i>
                                                     </a>
@@ -370,7 +383,7 @@
                                             @if ($permitPenggalian)
                                                 <div class="flex items-center gap-2 text-[10px] text-gray-600">
                                                     <span>Permit Penggalian:</span>
-                                                    <a href="{{ route('working-permit.penggalian.preview', ['id' => $permitPenggalian->notification_id]) }}"
+                                                    <a href="{{ route('working-permit.penggalian.preview', ['id' => $permitPenggalian->notification_id]) }}" target="_blank" rel="noopener"
                                                         class="bg-green-500 hover:bg-green-600 text-white p-1 rounded-full" title="Lihat PDF">
                                                         <i class="fas fa-digging text-xs"></i>
                                                     </a>
@@ -385,7 +398,7 @@
                                             @if ($permitPengangkatan)
                                                 <div class="flex items-center gap-2 text-[10px] text-gray-600">
                                                     <span>Permit Pengangkatan:</span>
-                                                    <a href="{{ route('working-permit.pengangkatan.preview', ['id' => $permitPengangkatan->notification_id]) }}"
+                                                    <a href="{{ route('working-permit.pengangkatan.preview', ['id' => $permitPengangkatan->notification_id]) }}" target="_blank" rel="noopener"
                                                         class="bg-green-500 hover:bg-green-600 text-white p-1 rounded-full" title="Lihat PDF">
                                                         <i class="fas fa-anchor text-xs"></i>
                                                     </a>
@@ -400,7 +413,7 @@
                                             @if ($permitListrikTeganganTinggi)
                                                 <div class="flex items-center gap-2 text-[10px] text-gray-600">
                                                     <span>Permit Listrik Tegangan Tinggi:</span>
-                                                    <a href="{{ route('working-permit.listrik-tegangan-tinggi.preview', ['id' => $permitListrikTeganganTinggi->notification_id]) }}"
+                                                    <a href="{{ route('working-permit.listrik-tegangan-tinggi.preview', ['id' => $permitListrikTeganganTinggi->notification_id]) }}" target="_blank" rel="noopener"
                                                         class="rounded-full bg-green-500 p-1 text-white hover:bg-green-600" title="Lihat PDF">
                                                         <i class="fas fa-bolt text-xs"></i>
                                                     </a>
@@ -424,6 +437,10 @@
                                                     <i class="fas fa-plus text-xs"></i>
                                                 </button>
                                             </div>
+
+                                            @if ($step['status'] === 'revisi' && !empty($stepNotes['working_permit']))
+                                                <p class="text-[10px] text-red-600 italic mt-1">Catatan: {{ $stepNotes['working_permit'] }}</p>
+                                            @endif
                                         </div>
                                     @endif
                                 @endif
@@ -470,8 +487,8 @@
                                         'notification' => $notification,
                                         'stepName' => $step['code'],
                                         'permitGas' => $permitGas ?? null,
-                                        'detail' => $detail ?? null,
-                                        'closure' => $closure ?? null
+                                        'detail' => $permitGas?->detail ?? $permitUmumDetail,
+                                        'closure' => $permitGas?->closure ?? $permitUmumClosure
                                     ])
 
                                     @include('components.steps.modal-working-permit-air', [
@@ -480,8 +497,8 @@
                                         'notification' => $notification,
                                         'stepName' => $step['code'],
                                         'permitAir' => $permitAir ?? null,
-                                        'detail' => $detail ?? null,
-                                        'closure' => $closure ?? null
+                                        'detail' => $permitAir?->detail ?? $permitUmumDetail,
+                                        'closure' => $permitAir?->closure ?? $permitUmumClosure
                                     ])
 
                                     @include('components.steps.modal-working-permit-ketinggian', [
@@ -490,8 +507,8 @@
                                         'notification' => $notification,
                                         'stepName' => $step['code'],
                                         'permitKetinggian' => $permitKetinggian ?? null,
-                                        'detail' => $detail ?? null,
-                                        'closure' => $closure ?? null
+                                        'detail' => $permitKetinggian?->detail ?? $permitUmumDetail,
+                                        'closure' => $permitKetinggian?->closure ?? $permitUmumClosure
                                     ])
 
                                     @include('components.steps.modal-working-permit-ruang-tertutup', [
@@ -500,8 +517,8 @@
                                         'notification' => $notification,
                                         'stepName' => $step['code'],
                                         'permitRuangTertutup' => $permitRuangTertutup ?? null,
-                                        'detail' => $detail ?? null,
-                                        'closure' => $closure ?? null
+                                        'detail' => $permitRuangTertutup?->detail ?? $permitUmumDetail,
+                                        'closure' => $permitRuangTertutup?->closure ?? $permitUmumClosure
                                     ])
 
                                     @include('components.steps.modal-working-permit-perancah', [
@@ -510,8 +527,8 @@
                                         'notification' => $notification,
                                         'stepName' => $step['code'],
                                         'permitPerancah' => $permitPerancah ?? null,
-                                        'detail' => $detail ?? null,
-                                        'closure' => $closure ?? null
+                                        'detail' => $permitPerancah?->detail ?? $permitUmumDetail,
+                                        'closure' => $permitPerancah?->closure ?? $permitUmumClosure
                                     ])
 
                                     @include('components.steps.modal-working-permit-risiko-panas', [
@@ -520,8 +537,8 @@
                                         'notification' => $notification,
                                         'stepName' => $step['code'],
                                         'permitRisikoPanas' => $permitRisikoPanas ?? null,
-                                        'detail' => $detail ?? null,
-                                        'closure' => $closure ?? null
+                                        'detail' => $permitRisikoPanas?->detail ?? $permitUmumDetail,
+                                        'closure' => $permitRisikoPanas?->closure ?? $permitUmumClosure
                                     ])
 
                                     @include('components.steps.modal-working-permit-beban', [
@@ -530,8 +547,8 @@
                                         'notification' => $notification,
                                         'stepName' => $step['code'],
                                         'permitBeban' => $permitBeban ?? null,
-                                        'detail' => $detail ?? null,
-                                        'closure' => $closure ?? null
+                                        'detail' => $permitBeban?->detail ?? $permitUmumDetail,
+                                        'closure' => $permitBeban?->closure ?? $permitUmumClosure
                                     ])
 
                                     @include('components.steps.modal-working-permit-penggalian', [
@@ -540,8 +557,8 @@
                                         'notification' => $notification,
                                         'stepName' => $step['code'],
                                         'permitPenggalian' => $permitPenggalian ?? null,
-                                        'detail' => $detail ?? null,
-                                        'closure' => $closure ?? null
+                                        'detail' => $permitPenggalian?->detail ?? $permitUmumDetail,
+                                        'closure' => $permitPenggalian?->closure ?? $permitUmumClosure
                                     ])
 
                                     @include('components.steps.modal-working-permit-pengangkatan', [
@@ -550,8 +567,8 @@
                                         'notification' => $notification,
                                         'stepName' => $step['code'],
                                         'permitPengangkatan' => $permitPengangkatan ?? null,
-                                        'detail' => $detail ?? null,
-                                        'closure' => $closure ?? null
+                                        'detail' => $permitPengangkatan?->detail ?? $permitUmumDetail,
+                                        'closure' => $permitPengangkatan?->closure ?? $permitUmumClosure
                                     ])
 
                                     @include('components.steps.modal-working-permit-listrik-tegangan-tinggi', [
