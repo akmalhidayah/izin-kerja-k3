@@ -44,6 +44,9 @@ class ProfileController extends Controller
     {
         $request->validateWithBag('userDeletion', [
             'password' => ['required', 'current_password'],
+        ], [
+            'password.required' => 'Kata sandi wajib diisi untuk konfirmasi penghapusan akun.',
+            'password.current_password' => 'Kata sandi yang dimasukkan tidak sesuai.',
         ]);
 
         $user = $request->user();
