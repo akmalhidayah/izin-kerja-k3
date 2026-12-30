@@ -8,7 +8,7 @@
     } elseif ($user?->usertype === 'admin') {
         $roleLabel = 'Admin K3';
     } elseif ($user?->usertype === 'pgo') {
-        $roleLabel = 'Karyawan PGO';
+        $roleLabel = 'Karyawan';
     } elseif ($user?->usertype === 'user') {
         $roleLabel = 'Vendor';
     } else {
