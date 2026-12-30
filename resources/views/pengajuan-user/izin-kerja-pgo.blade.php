@@ -1,7 +1,7 @@
 <x-app-layout>
     @include('components.permit-mobile-style')
-    <section class="pt-20 pb-10 px-3 sm:px-6">
-<div class="max-w-7xl mx-auto bg-white rounded-2xl shadow-xl border border-gray-100 p-6">
+    <section class="pt-6 pb-10 px-2.5 sm:px-4 lg:px-5">
+<div class="w-full bg-white rounded-2xl shadow-xl border border-gray-100 p-6">
             <div x-data="{ expanded: true, activeModal: null, selectedPermit: 'umum' }">
                 <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
                     <form method="GET" action="{{ route('dashboard') }}" class="flex flex-col sm:flex-row sm:items-center gap-3 w-full md:w-auto">

@@ -1,7 +1,7 @@
     <x-app-layout>
        @include('components.permit-mobile-style')
-       <section class="pt-20 pb-10 px-3 sm:px-6">
-<div class="max-w-7xl mx-auto bg-white rounded-2xl shadow-xl border border-gray-100 p-6">
+       <section class="pt-6 pb-10 px-2.5 sm:px-4 lg:px-5">
+<div class="w-full bg-white rounded-2xl shadow-xl border border-gray-100 p-6">
                 <div x-data="{ expanded: true, activeModal: null, selectedPermit: 'umum' }">
                     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
 <form method="GET" action="{{ route('dashboard') }}" class="flex flex-col sm:flex-row sm:items-center gap-3 w-full md:w-auto">
@@ -93,7 +93,7 @@
 
                     <div x-show="expanded">
                         <h2 class="text-xl font-bold text-center text-gray-800 mb-6">Step Pengajuan Izin Kerja</h2>
-                        <div class="flex flex-wrap justify-center items-start gap-y-12 gap-x-8 relative">
+                        <div class="max-w-7xl mx-auto flex flex-wrap justify-center items-start gap-y-12 gap-x-8 relative">
                             @php
                                 $colors = array(
                                     'done' => 'bg-green-500 text-white',
