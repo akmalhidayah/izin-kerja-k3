@@ -59,7 +59,7 @@ public function store(Request $request)
         return back()->withErrors($e->errors())->withInput();
     }
 
-    if (!$request->boolean('_token_access')) {
+    if (!$this->hasValidTokenPermitStore($request, (int) $validated['notification_id'])) {
         $notification = $this->findAccessibleNotification($validated['notification_id']);
 
         if (!$notification) {
@@ -130,7 +130,7 @@ public function store(Request $request)
         $permit = WorkPermitPengangkatan::where('token', $token)->firstOrFail();
         $this->abortIfPermitTokenExpired($permit);
         $request->merge(['notification_id' => $permit->notification_id]);
-        $request->merge(['_token_access' => true]);
+        $this->allowTokenPermitStore($request, (int) $permit->notification_id);
 
         $response = app()->call([$this, 'store'], ['request' => $request]);
 

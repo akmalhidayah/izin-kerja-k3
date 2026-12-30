@@ -81,7 +81,10 @@ class ListrikTeganganTinggiPermitController extends Controller
             'clear_all_signatures' => ['nullable', 'boolean'],
         ]);
 
-        if (!$request->boolean('_token_access') && !$this->findAccessibleNotification($validated['notification_id'])) {
+        if (
+            !$this->hasValidTokenPermitStore($request, (int) $validated['notification_id'])
+            && !$this->findAccessibleNotification($validated['notification_id'])
+        ) {
             abort(403, 'Akses ditolak.');
         }
 
@@ -176,8 +179,8 @@ class ListrikTeganganTinggiPermitController extends Controller
 
         $request->merge([
             'notification_id' => $permit->notification_id,
-            '_token_access' => true,
         ]);
+        $this->allowTokenPermitStore($request, (int) $permit->notification_id);
 
         $response = app()->call([$this, 'store'], ['request' => $request]);
 

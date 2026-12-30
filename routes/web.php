@@ -104,7 +104,9 @@ Route::middleware(['auth', 'verified', 'usertype:user,admin'])->group(function (
 
     // Step 3,6,7,8,9,10,13: Upload
     Route::post('/user/upload', [UploadController::class, 'store'])->name('upload.store');
-    Route::patch('/user/upload/{id}/status', [UploadController::class, 'updateStatus'])->name('upload.updateStatus');
+    Route::patch('/user/upload/{id}/status', [UploadController::class, 'updateStatus'])
+        ->middleware('usertype:admin')
+        ->name('upload.updateStatus');
     Route::delete('/user/upload/{id}', [UploadController::class, 'destroy'])->name('upload.delete');
 });
 

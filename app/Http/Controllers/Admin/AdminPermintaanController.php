@@ -488,6 +488,11 @@ $showAlert = $assignedAdminId && $assignedAdminId !== $currentAdminId;
     {
         $this->assertValidStep($step);
 
+        $notification = Notification::findOrFail($id);
+        if ($response = $this->ensureAssignedAdmin($notification)) {
+            return $response;
+        }
+
         Log::warning('[ADMIN][DELETE FILE] request', [
             'notification_id' => $id,
             'step' => $step,
@@ -570,21 +575,20 @@ $showAlert = $assignedAdminId && $assignedAdminId !== $currentAdminId;
             ->where('step', 'sik')
             ->first();
 
-        // ✅ Optional safety (tanpa ubah alur admin):
-        // Kalau route ini juga dipakai user, sebaiknya cek ownership & status.
-        // Kalau kamu ingin STRICT sesuai saran sebelumnya, aktifkan blok ini.
-        /*
-        if ((auth()->user()->usertype ?? null) !== 'admin') {
-            if ($notification->user_id !== auth()->id()) abort(403);
-            if (($sikStep?->status ?? 'menunggu') !== 'disetujui') abort(403);
+        $user = auth()->user();
+        if (($user?->usertype ?? null) !== 'admin') {
+            if ($user?->isPgo() || (int) $notification->user_id !== (int) auth()->id()) {
+                abort(403, 'Akses ditolak.');
+            }
+
+            if (strtolower((string) ($sikStep?->status ?? 'menunggu')) !== 'disetujui') {
+                abort(403, 'Akses ditolak.');
+            }
         }
-        */
 
         $pdf = Pdf::loadView('admin.pdfsik', compact('notification', 'dataKontraktor', 'sikStep'));
 
-        return response($pdf->stream('Surat-Penyelesaian-Pekerjaan.pdf'), 200, [
-            'Content-Type' => 'application/pdf',
-        ]);
+        return $pdf->stream('Surat-Penyelesaian-Pekerjaan.pdf');
     }
 
     public function deleteDataKontraktor($id)

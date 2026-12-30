@@ -174,40 +174,50 @@ class ApproveSikController extends Controller
 
     private function saveSignature($base64, $role)
     {
-        if (!$base64 || !str_starts_with($base64, 'data:image')) return null;
-
-        $folder = 'signatures/sik/';
-        $filename = $role . '_' . Str::random(10) . '.png';
-        $path = storage_path('app/public/' . $folder);
-
-        if (!file_exists($path)) {
-            mkdir($path, 0777, true);
-        }
-
-        $image = str_replace('data:image/png;base64,', '', $base64);
-        $image = str_replace(' ', '+', $image);
-
-        $raw = base64_decode($image);
-        if ($raw === false) {
+        if (!$base64 || !is_string($base64) || !str_starts_with($base64, 'data:image/png;base64,')) {
             return null;
         }
 
-        $img = @imagecreatefromstring($raw);
-        if ($img === false) {
-            file_put_contents($path . $filename, $raw);
-            return 'storage/' . $folder . $filename;
+        $encoded = substr($base64, strlen('data:image/png;base64,'));
+        $encoded = str_replace(' ', '+', $encoded);
+        $raw = base64_decode($encoded, true);
+
+        if ($raw === false || !$this->isValidPngBinary($raw)) {
+            return null;
         }
 
-        $cropped = $this->cropTransparentPng($img);
-        if ($cropped) {
+        $folder = 'signatures/sik/';
+        $filename = $role . '_' . Str::random(10) . '.png';
+        $relativePath = $folder . $filename;
+        $pngBinary = $raw;
+
+        if (function_exists('imagecreatefromstring')) {
+            $img = @imagecreatefromstring($raw);
+            if ($img === false) {
+                return null;
+            }
+
+            $cropped = $this->cropTransparentPng($img);
+            if ($cropped) {
+                imagedestroy($img);
+                $img = $cropped;
+            }
+
+            ob_start();
+            $rendered = imagepng($img);
+            $output = ob_get_clean();
             imagedestroy($img);
-            $img = $cropped;
+
+            if (!$rendered || !is_string($output) || $output === '') {
+                return null;
+            }
+
+            $pngBinary = $output;
         }
 
-        imagepng($img, $path . $filename);
-        imagedestroy($img);
+        Storage::disk('public')->put($relativePath, $pngBinary);
 
-        return 'storage/' . $folder . $filename;
+        return 'storage/' . $relativePath;
     }
 
     private function cropTransparentPng($img)

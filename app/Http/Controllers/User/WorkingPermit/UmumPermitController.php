@@ -74,7 +74,7 @@ public function store(Request $request)
         return back()->withErrors($e->errors())->withInput();
     }
 
-    if (!$request->boolean('_token_access')) {
+    if (!$this->hasValidTokenPermitStore($request, (int) $validated['notification_id'])) {
         $notification = $this->findAccessibleNotification($validated['notification_id']);
 
         if (!$notification) {
