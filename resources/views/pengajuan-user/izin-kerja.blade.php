@@ -1,96 +1,38 @@
     <x-app-layout>
        @include('components.permit-mobile-style')
-       <section class="pt-6 pb-10 px-2.5 sm:px-4 lg:px-5">
-<div class="w-full bg-white rounded-2xl shadow-xl border border-gray-100 p-6">
-                <div x-data="{ expanded: true, activeModal: null, selectedPermit: 'umum' }">
-                    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
-<form method="GET" action="{{ route('dashboard') }}" class="flex flex-col sm:flex-row sm:items-center gap-3 w-full md:w-auto">
-    <label for="notification_id" class="text-sm font-semibold text-gray-800 whitespace-nowrap">
-        Pilih Pengajuan
-    </label>
+       <section class="pt-4 pb-10 px-2.5 sm:px-4 lg:px-5">
+            <div x-data="{ expanded: true, activeModal: null, selectedPermit: 'umum' }" class="w-full space-y-4">
+                @include('pengajuan-user.partials.submission-toolbar', [
+                    'notifications' => $notifications,
+                    'selectedId' => $selectedId,
+                    'notification' => $notification,
+                    'steps' => $steps,
+                    'isPgo' => false,
+                ])
 
-    <select name="notification_id" id="notification_id" onchange="this.form.submit()"
-    class="w-full sm:w-[300px] 
-    border border-gray-200 
-    bg-gray-50 
-    text-sm rounded-lg 
-    px-3 py-2.5 
-    shadow-sm 
-    focus:ring-2 focus:ring-blue-500 focus:border-blue-500 
-    transition">
-        @foreach ($notifications as $notif)
-            <option value="{{ $notif->id }}" {{ $notif->id == $selectedId ? 'selected' : '' }}>
-                {{ $notif->number }} - {{ $notif->created_at->format('d/m/Y') }}
-            </option>
-        @endforeach
-    </select>
-</form>
+                @if(session('success'))
+                    <div class="bg-green-500 text-white p-2 rounded">
+                        {{ session('success') }}
+                    </div>
+                @endif
 
+                @if(session('error'))
+                    <div class="bg-red-500 text-white p-2 rounded">
+                        {{ session('error') }}
+                    </div>
+                @endif
 
-    <!-- Tombol Buat Notifikasi Baru -->
-<button @click="activeModal = 'modal-op_spk'"
-    class="bg-blue-600 hover:bg-blue-700 text-white text-sm px-4 py-2 rounded shadow w-full md:w-auto">
-    + Buat Pengajuan Baru
-</button>
+                @if($errors->any())
+                    <div class="bg-red-50 border border-red-300 text-red-700 p-3 rounded text-sm">
+                        <ul class="list-disc list-inside space-y-1">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
 
-</div>
-
-                    @if(session('success'))
-                        <div class="bg-green-500 text-white p-2 rounded mb-4">
-                            {{ session('success') }}
-                        </div>
-                    @endif
-
-                    @if(session('error'))
-                        <div class="bg-red-500 text-white p-2 rounded mb-4">
-                            {{ session('error') }}
-                        </div>
-                    @endif
-
-                    @if($errors->any())
-                        <div class="bg-red-50 border border-red-300 text-red-700 p-3 rounded mb-4 text-sm">
-                            <ul class="list-disc list-inside space-y-1">
-                                @foreach ($errors->all() as $error)
-                                    <li>{{ $error }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
-
-<div class="flex flex-wrap justify-between items-center gap-4 text-sm text-gray-700 mb-4">
-
-    <!-- LEFT -->
-    <div class="flex flex-col gap-1">
-
-        <div class="flex items-center gap-2">
-            <i class="fas fa-user text-green-600 text-xs"></i>
-            <span class="text-gray-500">Vendor/User:</span>
-            <span class="font-semibold text-gray-800">
-                {{ Auth::user()->name }}
-            </span>
-        </div>
-
-        <div class="flex items-center gap-2">
-            <i class="fas fa-user-shield text-blue-600 text-xs"></i>
-            <span class="text-gray-500">Admin K3:</span>
-            <span class="font-semibold text-gray-800">
-                {{ $notification?->assignedAdmin?->name ?? '-' }}
-            </span>
-        </div>
-
-    </div>
-
-    <!-- RIGHT -->
-    <div class="flex items-center gap-2">
-        <i class="fas fa-clock text-gray-500 text-xs"></i>
-        <span class="text-gray-500">Tanggal:</span>
-        <span class="font-semibold text-gray-800">
-            {{ now()->format('d-m-Y H:i') }}
-        </span>
-    </div>
-
-</div>
-
+                <div class="w-full bg-white rounded-2xl shadow-xl border border-gray-100 p-6">
                     <div x-show="expanded">
                         <h2 class="text-xl font-bold text-center text-gray-800 mb-6">Step Pengajuan Izin Kerja</h2>
                         <div class="max-w-7xl mx-auto flex flex-wrap justify-center items-start gap-y-12 gap-x-8 relative">
