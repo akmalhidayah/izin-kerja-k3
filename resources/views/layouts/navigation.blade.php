@@ -40,10 +40,10 @@
     x-data="{ open: false }"
     @click.outside="open = false"
     @keydown.escape.window="open = false"
-    class="sticky top-0 z-50 px-3 pt-3 sm:px-6 lg:px-8"
+    class="sticky top-0 z-50 px-2.5 pt-2.5 sm:px-4 lg:px-5"
 >
     {{-- Floating Frosted Glass Bar --}}
-    <div class="mx-auto max-w-7xl rounded-2xl bg-white/90 backdrop-blur-xl border border-slate-200/80 shadow-[0_8px_30px_rgb(15,23,42,0.06)] transition-all">
+    <div class="w-full rounded-2xl bg-white/90 backdrop-blur-xl border border-slate-200/80 shadow-[0_8px_30px_rgb(15,23,42,0.06)] transition-all">
         <div class="flex items-center justify-between gap-3 h-16 sm:h-[72px] px-3 sm:px-5">
 
             {{-- KIRI: Brand Capsule & Tipografi --}}
@@ -266,7 +266,7 @@
         x-transition:leave="transition ease-in duration-100"
         x-transition:leave-start="opacity-100 translate-y-0 scale-100"
         x-transition:leave-end="opacity-0 -translate-y-2 scale-[0.99]"
-        class="sm:hidden max-w-7xl mx-auto mt-2 rounded-2xl bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-[0_12px_36px_rgb(15,23,42,0.12)] overflow-hidden"
+        class="sm:hidden w-full mt-2 rounded-2xl bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-[0_12px_36px_rgb(15,23,42,0.12)] overflow-hidden"
     >
         {{-- Ringkasan Profil --}}
         <div class="flex items-center gap-3 px-4 py-3.5 bg-slate-50/80 border-b border-slate-100">
