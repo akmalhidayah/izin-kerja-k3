@@ -7,7 +7,10 @@
         : '-';
 @endphp
 
-<div class="rounded-2xl bg-gradient-to-r from-[#065F46] via-[#065440] to-[#064E3B] text-white shadow-[0_8px_24px_rgba(6,78,59,0.18)] border border-emerald-700/40 px-3.5 py-2.5 sm:px-5 sm:py-3">
+<div
+    class="rounded-2xl text-white shadow-[0_8px_24px_rgba(6,78,59,0.22)] border border-emerald-700/40 px-3.5 py-2.5 sm:px-5 sm:py-3 overflow-hidden"
+    style="background-color: #064E3B; background-image: linear-gradient(100deg, rgba(6, 46, 38, 0.90) 0%, rgba(6, 78, 59, 0.76) 45%, rgba(4, 120, 87, 0.72) 100%), url('{{ asset('images/bg-login.jpg') }}'); background-size: cover; background-position: center 62%;"
+>
     {{-- Baris Atas: Aksi Utama (Ramping) --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-2.5 border-b border-white/15">
         {{-- Kiri: Dropdown Pilih Pengajuan Inline --}}
@@ -120,7 +123,7 @@
         </div>
 
         {{-- Kanan: Badge Progres Tipis --}}
-        <div class="inline-flex items-center justify-center sm:justify-start gap-1.5 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-[11px] font-semibold text-white w-full sm:w-auto shrink-0">
+        <div class="inline-flex items-center justify-center sm:justify-start gap-1.5 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 px-3 py-1 text-[11px] font-semibold text-white w-full sm:w-auto shrink-0">
             <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" aria-hidden="true"></span>
             <span>{{ $completedSteps }} / {{ $totalSteps }} Tahap Selesai</span>
         </div>
