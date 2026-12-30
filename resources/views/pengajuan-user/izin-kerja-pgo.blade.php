@@ -1,7 +1,7 @@
 <x-app-layout>
     @include('components.permit-mobile-style')
-    <section class="pt-4 pb-10 px-2.5 sm:px-4 lg:px-5">
-        <div x-data="{ expanded: true, activeModal: null, selectedPermit: 'umum' }" class="w-full space-y-4">
+    <section class="pt-3 pb-8 px-2.5 sm:px-4 lg:px-5">
+        <div x-data="{ expanded: true, activeModal: null, selectedPermit: 'umum' }" class="w-full space-y-3">
             @include('pengajuan-user.partials.submission-toolbar', [
                 'notifications' => $notifications,
                 'selectedId' => $selectedId,
@@ -32,7 +32,7 @@
                 </div>
             @endif
 
-            <div class="w-full bg-white rounded-2xl shadow-xl border border-gray-100 p-6">
+            <div class="w-full bg-white rounded-2xl shadow-xl border border-gray-100 p-4 sm:p-5">
                 <div x-show="expanded">
                     <h2 class="text-xl font-bold text-center text-gray-800 mb-6">Step Pengajuan Izin Kerja User</h2>
                     <div class="text-center text-sm text-gray-600 mb-6">
