@@ -8,8 +8,8 @@
 @endphp
 
 <div
-    class="rounded-2xl text-white shadow-[0_8px_24px_rgba(6,78,59,0.22)] border border-emerald-700/40 px-3.5 py-2.5 sm:px-5 sm:py-3 overflow-hidden"
-    style="background-color: #064E3B; background-image: linear-gradient(100deg, rgba(6, 46, 38, 0.90) 0%, rgba(6, 78, 59, 0.76) 45%, rgba(4, 120, 87, 0.72) 100%), url('{{ asset('images/bg-login.jpg') }}'); background-size: cover; background-position: center 62%;"
+    class="rounded-2xl text-white shadow-[0_10px_28px_rgba(4,41,33,0.24)] border border-emerald-800/50 px-3.5 py-2.5 sm:px-5 sm:py-3 overflow-hidden"
+    style="background-color: #042921; background-image: linear-gradient(90deg, rgba(4, 41, 33, 0.98) 0%, rgba(5, 53, 42, 0.94) 42%, rgba(6, 78, 59, 0.84) 72%, rgba(6, 95, 70, 0.76) 100%), url('{{ asset('images/bg-login.jpg') }}'); background-size: cover; background-position: center 34%;"
 >
     {{-- Baris Atas: Aksi Utama (Ramping) --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-2.5 border-b border-white/15">
