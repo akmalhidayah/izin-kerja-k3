@@ -74,7 +74,7 @@ Redirect ada di `app/Http/Controllers/Auth/AuthenticatedSessionController.php`. 
 | `dashboard` | GET `pengajuan-user/izin-kerja` | `IzinKerjaController@index` |
 | `working-permit.form` | GET `pengajuan-user/izin-kerja/{notification}/working-permit-form/{type}` | `WorkingPermitFormController@show` |
 | `token-links.regenerate` | POST `pengajuan-user/token-link/{type}/{id}/regenerate` | `TokenLinkController@regenerate` |
-| `notification.store` / `notification.update` | POST `pengajuan-user/izin-kerja/notification`, PATCH `.../notification/{notification}` | `UserNotificationController@store` / `update` |
+| `notification.store` / `notification.update` | POST `pengajuan-user/izin-kerja/notification`, PATCH `.../notification/{notification}` (khusus `pgo,admin`) | `UserNotificationController@store` / `update` |
 | `jsa.store` / `jsa.edit` / `jsa.update` | POST `user/jsa/store`, GET `user/jsa/{id}/edit`, PATCH `user/jsa/{id}` | `JsaController` |
 | `jsa.pdf` / `jsa.pdf.view` | GET `user/jsa/pdf/{notification_id}`, `user/jsa/pdf/view/{notification_id}` | `JsaController@downloadPdf` / `showPdf` |
 | `working-permit.{slug}.store` | POST (URI bervariasi, lihat file) | `{Permit}Controller@store` |

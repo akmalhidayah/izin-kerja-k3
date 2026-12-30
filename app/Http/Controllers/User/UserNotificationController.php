@@ -55,6 +55,10 @@ class UserNotificationController extends Controller
 
     public function update(Request $request, Notification $notification)
     {
+        if (!in_array(auth()->user()?->usertype, [User::USERTYPE_PGO, User::USERTYPE_ADMIN], true)) {
+            abort(403, 'Akses ditolak.');
+        }
+
         $accessible = $this->findAccessibleNotification($notification->id);
 
         if (!$accessible) {

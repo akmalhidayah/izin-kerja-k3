@@ -65,12 +65,12 @@ class NotificationEditTest extends TestCase
         );
     }
 
-    public function test_vendor_owner_replacing_spk_file_deletes_old_file_and_keeps_spk_number(): void
+    public function test_pgo_owner_replacing_spk_file_deletes_old_file_and_keeps_spk_number(): void
     {
         Storage::fake('public');
         Storage::disk('public')->put('notifications/old-spk.pdf', '%PDF-1.4 lama');
 
-        [$vendor, $notification] = $this->createSubmission('user', [
+        [$pgo, $notification] = $this->createSubmission('pgo', [
             'type' => 'spk',
             'number' => 'SPK-20261201080000',
             'file' => 'notifications/old-spk.pdf',
@@ -78,7 +78,7 @@ class NotificationEditTest extends TestCase
 
         $newFile = UploadedFile::fake()->create('new-spk.pdf', 100, 'application/pdf');
 
-        $response = $this->actingAs($vendor)->patch(route('notification.update', $notification), [
+        $response = $this->actingAs($pgo)->patch(route('notification.update', $notification), [
             'type' => 'spk',
             'description' => 'SPK revisi lampiran',
             'file' => $newFile,
@@ -93,6 +93,25 @@ class NotificationEditTest extends TestCase
         $this->assertNotSame('notifications/old-spk.pdf', $notification->file);
         Storage::disk('public')->assertMissing('notifications/old-spk.pdf');
         Storage::disk('public')->assertExists($notification->file);
+    }
+
+    public function test_vendor_cannot_edit_step_one_even_for_own_submission(): void
+    {
+        [$vendor, $notification] = $this->createSubmission('user');
+
+        $this->actingAs($vendor)
+            ->patch(route('notification.update', $notification), [
+                'type' => 'po',
+                'number' => 'PO-VENDOR-EDIT',
+            ])
+            ->assertForbidden();
+
+        $this->assertSame('NOTIF-001', $notification->fresh()->number);
+
+        $this->actingAs($vendor)
+            ->get(route('dashboard', ['notification_id' => $notification->id]))
+            ->assertOk()
+            ->assertDontSee('Edit OP/SPK');
     }
 
     public function test_other_user_cannot_edit_notification(): void
