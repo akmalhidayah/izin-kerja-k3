@@ -30,7 +30,7 @@ class IzinKerjaPgoController extends Controller
         // Ambil semua pengajuan
         $allNotifications = Notification::where('user_id', $userId)
             ->latest()
-            ->get(['id', 'number', 'created_at']);
+            ->get(['id', 'number', 'type', 'description', 'created_at']);
         $selectedId = $request->get('notification_id') ?? $allNotifications->first()?->id;
 
         // Step khusus PGO (3 step saja)
@@ -53,6 +53,7 @@ class IzinKerjaPgoController extends Controller
 
             return view('pengajuan-user.izin-kerja-pgo', [
                 'notifications' => $allNotifications,
+                'pickerItems' => [],
                 'selectedId' => null,
                 'notification' => null,
                 'jsa' => null,
@@ -157,8 +158,11 @@ class IzinKerjaPgoController extends Controller
             }
         }
 
+        $pickerItems = $this->buildPickerItems($allNotifications, array_keys($stepTitles));
+
         return view('pengajuan-user.izin-kerja-pgo', [
             'notifications' => $allNotifications,
+            'pickerItems' => $pickerItems,
             'selectedId' => $selectedId,
             'notification' => $notification,
             'jsa' => $jsa,
@@ -173,5 +177,73 @@ class IzinKerjaPgoController extends Controller
             'stepGateStatuses' => $stepApprovals,
             'renderPermitFormsEagerly' => $renderPermitFormsEagerly,
         ]);
+    }
+
+    private function buildPickerItems($notifications, array $stepCodes): array
+    {
+        if ($notifications->isEmpty()) {
+            return [];
+        }
+
+        $approvalsByNotification = StepApproval::whereIn('notification_id', $notifications->pluck('id'))
+            ->get(['notification_id', 'step', 'status', 'signature_senior_manager'])
+            ->groupBy('notification_id');
+
+        $months = [
+            1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr',
+            5 => 'Mei', 6 => 'Jun', 7 => 'Jul', 8 => 'Agu',
+            9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des',
+        ];
+        $currentYear = (int) now()->year;
+        $totalSteps = count($stepCodes);
+
+        return $notifications->map(function ($notif) use (
+            $approvalsByNotification,
+            $stepCodes,
+            $totalSteps,
+            $months,
+            $currentYear
+        ) {
+            $records = $approvalsByNotification->get($notif->id, collect());
+            $byStep = $records->groupBy('step')->map->first();
+
+            $doneCount = 0;
+            foreach ($stepCodes as $code) {
+                if (strtolower((string) ($byStep->get($code)?->status ?? '')) === 'disetujui') {
+                    $doneCount++;
+                }
+            }
+
+            $doneCount = min($doneCount, $totalSteps);
+            $hasRevisi = $records
+                ->whereIn('step', $stepCodes)
+                ->contains(fn ($record) => strtolower((string) $record->status) === 'revisi');
+
+            $state = $hasRevisi
+                ? 'revisi'
+                : ($doneCount >= $totalSteps ? 'selesai' : 'proses');
+
+            $createdAt = $notif->created_at;
+            $shortMonth = $createdAt ? ($months[(int) $createdAt->format('n')] ?? $createdAt->format('M')) : '';
+            $fullDate = $createdAt ? ($createdAt->format('d') . ' ' . $shortMonth . ' ' . $createdAt->format('Y')) : '-';
+            $shortDate = $createdAt
+                ? (((int) $createdAt->format('Y') === $currentYear)
+                    ? ($createdAt->format('d') . ' ' . $shortMonth)
+                    : $fullDate)
+                : '-';
+
+            return [
+                'id' => (int) $notif->id,
+                'number' => (string) ($notif->number ?? '-'),
+                'done_count' => $doneCount,
+                'total_steps' => $totalSteps,
+                'has_revisi' => $hasRevisi,
+                'state' => $state,
+                'description' => trim((string) ($notif->description ?? '')),
+                'short_date' => $shortDate,
+                'full_date' => $fullDate,
+                'url' => route('dashboard', ['notification_id' => $notif->id]),
+            ];
+        })->values()->all();
     }
 }
