@@ -83,38 +83,54 @@
             </span>
 
             <div class="relative w-full sm:w-auto">
-                {{-- Trigger Button (1 Baris Ringkas & Bersih) --}}
-                <button
-                    type="button"
-                    @click.stop="toggle()"
-                    :aria-expanded="open.toString()"
-                    aria-haspopup="listbox"
-                    class="inline-flex items-center justify-between gap-2 w-full sm:w-[320px] rounded-xl bg-white hover:bg-slate-50 text-slate-800 text-xs sm:text-sm px-3.5 py-2 border border-white/20 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-300 transition"
-                >
-                    @if ($selectedPickerItem)
-                        <span class="truncate text-left">
-                            <span class="font-semibold text-slate-900">{{ $selectedPickerItem['number'] }}</span>
-                            <span class="mx-1.5 text-slate-300">&middot;</span>
-                            <span class="text-slate-500 font-normal">{{ $selectedPickerItem['full_date'] }}</span>
-                        </span>
-                    @else
-                        <span class="truncate text-left text-slate-500 font-normal">Belum ada pengajuan</span>
-                    @endif
-
-                    <svg
-                        class="w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0"
-                        :class="{ 'rotate-180': open }"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.75"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
+                <div class="flex items-center gap-2 w-full sm:w-auto">
+                    {{-- Trigger Button (1 Baris Ringkas & Bersih) --}}
+                    <button
+                        type="button"
+                        @click.stop="toggle()"
+                        :aria-expanded="open.toString()"
+                        aria-haspopup="listbox"
+                        class="inline-flex items-center justify-between gap-2 flex-1 min-w-0 sm:flex-none sm:w-[320px] rounded-xl bg-white hover:bg-slate-50 text-slate-800 text-xs sm:text-sm px-3.5 py-2 border border-white/20 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-300 transition"
                     >
-                        <path d="M6 9l6 6 6-6" />
-                    </svg>
-                </button>
+                        @if ($selectedPickerItem)
+                            <span class="truncate text-left">
+                                <span class="font-semibold text-slate-900">{{ $selectedPickerItem['number'] }}</span>
+                                <span class="mx-1.5 text-slate-300">&middot;</span>
+                                <span class="text-slate-500 font-normal">{{ $selectedPickerItem['full_date'] }}</span>
+                            </span>
+                        @else
+                            <span class="truncate text-left text-slate-500 font-normal">Belum ada pengajuan</span>
+                        @endif
+
+                        <svg
+                            class="w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0"
+                            :class="{ 'rotate-180': open }"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.75"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                        >
+                            <path d="M6 9l6 6 6-6" />
+                        </svg>
+                    </button>
+
+                    {{-- Mobile Only: Tombol Ikon "+" Buat Pengajuan Baru sejajar Picker --}}
+                    <button
+                        type="button"
+                        @click="activeModal = 'modal-op_spk'"
+                        aria-label="Buat Pengajuan Baru"
+                        title="Buat Pengajuan Baru"
+                        class="sm:hidden inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border border-white/20 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-300 transition shrink-0"
+                    >
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="12" y1="5" x2="12" y2="19" />
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
+                    </button>
+                </div>
 
                 {{-- Desktop Floating Popover (sm+) --}}
                 <div
@@ -394,11 +410,11 @@
             </div>
         </div>
 
-        {{-- Kanan: Tombol Primary --}}
+        {{-- Kanan: Tombol Primary (Desktop >= sm) --}}
         <button
             type="button"
             @click="activeModal = 'modal-op_spk'"
-            class="inline-flex items-center justify-center gap-1.5 w-full sm:w-auto rounded-xl bg-white hover:bg-emerald-50 text-emerald-900 text-xs sm:text-sm font-semibold px-3.5 py-2 shadow-sm hover:shadow transition focus:outline-none focus:ring-2 focus:ring-emerald-300 shrink-0"
+            class="hidden sm:inline-flex items-center justify-center gap-1.5 sm:w-auto rounded-xl bg-white hover:bg-emerald-50 text-emerald-900 text-xs sm:text-sm font-semibold px-3.5 py-2 shadow-sm hover:shadow transition focus:outline-none focus:ring-2 focus:ring-emerald-300 shrink-0"
         >
             <svg class="w-4 h-4 text-emerald-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <line x1="12" y1="5" x2="12" y2="19" />
