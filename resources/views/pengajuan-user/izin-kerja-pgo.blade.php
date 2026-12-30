@@ -148,6 +148,11 @@
                                                 Lihat File SPK/PO
                                             </a>
                                         @endif
+
+                                        <button @click="activeModal = 'modal-op_spk-edit'"
+                                            class="flex items-center gap-1 mt-1 bg-yellow-500 hover:bg-yellow-600 text-white text-[9px] px-3 py-[3px] rounded-full transition">
+                                            Edit OP/SPK
+                                        </button>
                                     @else
                                         <div class="text-center text-[11px] text-gray-500 italic mt-1">
                                             Belum ada notifikasi/PO/SPK
@@ -426,6 +431,11 @@
                                 @if ($step['code'] === 'op_spk')
                                     @include('components.steps.modal-op', [
                                         'id' => 'modal-op_spk',
+                                        'notification' => $notification,
+                                        'stepName' => $step['code']
+                                    ])
+                                    @include('components.steps.modal-op-edit', [
+                                        'id' => 'modal-op_spk-edit',
                                         'notification' => $notification,
                                         'stepName' => $step['code']
                                     ])

@@ -136,6 +136,10 @@
                 Lihat File SPK/PO
             </a>
         @endif
+        <button @click="activeModal = 'modal-{{ $step['code'] }}-edit'"
+            class="flex items-center gap-1 mt-1 bg-yellow-500 hover:bg-yellow-600 text-white text-[9px] px-3 py-[3px] rounded-full transition">
+            Edit OP/SPK
+        </button>
         @if ($step['status'] === 'revisi' && $catatanRevisi)
             <p class="text-[10px] text-red-600 italic mt-1">Catatan: {{ $catatanRevisi }}</p>
         @endif
@@ -919,6 +923,11 @@
                                 @if ($step['code'] === 'op_spk')
                                     @include('components.steps.modal-op', [
                                         'id' => 'modal-' . $step['code'],
+                                        'notification' => $notification,
+                                        'stepName' => $step['code']
+                                    ])
+                                    @include('components.steps.modal-op-edit', [
+                                        'id' => 'modal-' . $step['code'] . '-edit',
                                         'notification' => $notification,
                                         'stepName' => $step['code']
                                     ])

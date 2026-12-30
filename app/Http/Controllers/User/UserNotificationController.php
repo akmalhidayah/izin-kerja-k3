@@ -7,6 +7,7 @@ use App\Models\AdminNotification;
 use App\Models\Notification;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class UserNotificationController extends Controller
 {
@@ -50,6 +51,56 @@ class UserNotificationController extends Controller
         $this->notifyAdmins($notification);
 
         return back()->with('success', 'Notifikasi berhasil disimpan!');
+    }
+
+    public function update(Request $request, Notification $notification)
+    {
+        $accessible = $this->findAccessibleNotification($notification->id);
+
+        if (!$accessible) {
+            abort(403, 'Akses ditolak.');
+        }
+
+        $validated = $request->validate([
+            'type' => 'required|in:po,spk,notif',
+            'number' => 'nullable|string|max:255',
+            'description' => 'nullable|string',
+            'file' => 'nullable|file|mimes:pdf,jpg,png|max:2048',
+        ]);
+
+        if (in_array($validated['type'], ['po', 'notif'], true) && empty(trim((string) ($validated['number'] ?? '')))) {
+            return back()->withErrors([
+                'number' => 'Nomor wajib diisi untuk jenis ' . strtoupper($validated['type']),
+            ])->withInput();
+        }
+
+        if ($validated['type'] === 'spk') {
+            $number = ($accessible->type === 'spk' && !empty($accessible->number))
+                ? $accessible->number
+                : 'SPK-' . now()->format('YmdHis');
+        } else {
+            $number = trim((string) $validated['number']);
+        }
+
+        $filePath = $accessible->file;
+        if ($request->hasFile('file')) {
+            $newFilePath = $request->file('file')->store('notifications', 'public');
+            if ($accessible->file) {
+                Storage::disk('public')->delete($accessible->file);
+            }
+            $filePath = $newFilePath;
+        }
+
+        $accessible->update([
+            'type' => $validated['type'],
+            'number' => $number,
+            'description' => $validated['description'] ?? null,
+            'file' => $filePath,
+        ]);
+
+        return redirect()
+            ->route('dashboard', ['notification_id' => $accessible->id])
+            ->with('success', 'Notifikasi/OP/SPK berhasil diperbarui!');
     }
 
     private function notifyAdmins(Notification $notification): void

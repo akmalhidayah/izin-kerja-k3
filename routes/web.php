@@ -44,8 +44,9 @@ Route::middleware(['auth', 'verified', 'usertype:user,admin,pgo'])->group(functi
         ->name('working-permit.form');
     Route::post('/pengajuan-user/token-link/{type}/{id}/regenerate', [TokenLinkController::class, 'regenerate'])->name('token-links.regenerate');
 
-    // ✅ Step 1: Create Notification
+    // ✅ Step 1: Create & Update Notification
     Route::post('/pengajuan-user/izin-kerja/notification', [UserNotificationController::class, 'store'])->name('notification.store');
+    Route::patch('/pengajuan-user/izin-kerja/notification/{notification}', [UserNotificationController::class, 'update'])->name('notification.update');
 
     // ✅ Step 4: JSA
     Route::post('/user/jsa/store', [JsaController::class, 'store'])->name('jsa.store');

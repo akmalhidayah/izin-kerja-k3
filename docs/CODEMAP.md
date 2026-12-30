@@ -74,7 +74,7 @@ Redirect ada di `app/Http/Controllers/Auth/AuthenticatedSessionController.php`. 
 | `dashboard` | GET `pengajuan-user/izin-kerja` | `IzinKerjaController@index` |
 | `working-permit.form` | GET `pengajuan-user/izin-kerja/{notification}/working-permit-form/{type}` | `WorkingPermitFormController@show` |
 | `token-links.regenerate` | POST `pengajuan-user/token-link/{type}/{id}/regenerate` | `TokenLinkController@regenerate` |
-| `notification.store` | POST `pengajuan-user/izin-kerja/notification` | `UserNotificationController@store` |
+| `notification.store` / `notification.update` | POST `pengajuan-user/izin-kerja/notification`, PATCH `.../notification/{notification}` | `UserNotificationController@store` / `update` |
 | `jsa.store` / `jsa.edit` / `jsa.update` | POST `user/jsa/store`, GET `user/jsa/{id}/edit`, PATCH `user/jsa/{id}` | `JsaController` |
 | `jsa.pdf` / `jsa.pdf.view` | GET `user/jsa/pdf/{notification_id}`, `user/jsa/pdf/view/{notification_id}` | `JsaController@downloadPdf` / `showPdf` |
 | `working-permit.{slug}.store` | POST (URI bervariasi, lihat file) | `{Permit}Controller@store` |
@@ -186,7 +186,7 @@ Legacy tanpa controller/route: `WorkPermitLifeSaving` (`work_permit_life_saving`
 
 - `izin-kerja.blade.php` (vendor, ~1100 baris) dan `izin-kerja-pgo.blade.php` (PGO).
 - State Alpine di root: `{ expanded, activeModal, selectedPermit }`. Modal dibuka dengan `activeModal = 'modal-{code}'`; modal permit `modal-working_permit-{key}`; modal tambah permit `modal-tambah-lainnya`.
-- Include: `components/steps/modal-op`, `modal-data-kontraktor`, `modal-jsa`, `modal-jsa-edit`, `modal-upload`, `modal-working-permit` (umum, langsung di-include), `modal-working-permit-{key}` (membungkus `modal-working-permit-lazy`), `modal-tambah-lainnya`, `components/token-link-action` (13x), `components/sign-pad`, `components/permit-mobile-style`.
+- Include: `components/steps/modal-op`, `modal-op-edit`, `modal-data-kontraktor`, `modal-jsa`, `modal-jsa-edit`, `modal-upload`, `modal-working-permit` (umum, langsung di-include), `modal-working-permit-{key}` (membungkus `modal-working-permit-lazy`), `modal-tambah-lainnya`, `components/token-link-action` (13x), `components/sign-pad`, `components/permit-mobile-style`.
 - Data dari controller: `notifications`, `selectedId`, `notification`, `jsa`, `permits[key]`, `dataKontraktor`, `steps[]` (`title`, `code`, `status` pending/done/revisi, `enabled`), `stepApprovals`, `stepGateStatuses`, `stepNotes`, `uploadsByStep`, `generatedNoJsa`, `renderPermitFormsEagerly`.
 
 ### Komponen permit
