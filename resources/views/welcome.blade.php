@@ -228,15 +228,7 @@
       margin-top: 16px; max-width: 520px;
       font-size: clamp(15px, 2vw, 16.5px); color: var(--slate-700);
     }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
-    .hero-stats {
-      margin-top: 28px; padding-top: 20px;
-      border-top: 1px solid rgba(203, 213, 225, .65);
-      display: flex; flex-wrap: wrap; gap: 14px 24px;
-      font-size: 13px; font-weight: 600; color: var(--slate-700);
-    }
-    .hero-stat { display: inline-flex; align-items: center; gap: 7px; }
-    .hero-stat svg { width: 16px; height: 16px; color: var(--emerald-600); flex: none; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 
     /* ===== Real-Time 3D WebGL Diorama Stage (Frameless, Floating, Retina HD) ===== */
     .diorama-col { position: relative; z-index: 4; overflow: visible; }
@@ -268,7 +260,7 @@
     /* Layer Pin Anotasi 3D (Selalu di Atas Kanvas & Tajam HD) */
     .pins3d-layer {
       position: absolute; inset: 0; z-index: 20;
-      pointer-events: none; overflow: visible;
+      pointer-events: none; overflow: hidden;
     }
     .pin3d {
       position: absolute; top: 0; left: 0;
@@ -345,45 +337,7 @@
     .zone-title { margin-top: 7px; font-size: 14.5px; font-weight: 700; color: var(--ink); line-height: 1.3; }
     .zone-desc { margin-top: 4px; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
 
-    /* Navigasi Bawah ala Sketchfab (◀  1 / 4 · Zona  ▶) */
-    .nav3d-bar {
-      position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 30;
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 5px 6px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, .82);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, .16);
-      box-shadow: 0 12px 28px -8px rgba(15, 23, 42, .4);
-      color: #fff; font-size: 12px; font-weight: 600;
-      max-width: calc(100% - 24px);
-    }
-    .nav3d-btn {
-      width: 28px; height: 28px; border-radius: 50%; border: 0;
-      background: rgba(255, 255, 255, .12); color: #fff;
-      display: grid; place-items: center; flex: none;
-      transition: background-color .18s ease;
-    }
-    .nav3d-btn:hover { background: var(--emerald-600); }
-    .nav3d-status {
-      padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      min-width: 118px; text-align: center; font-variant-numeric: tabular-nums;
-    }
-    .nav3d-reset-pill {
-      padding: 5px 10px; border-radius: 999px; border: 0;
-      background: rgba(16, 185, 129, .24); color: #d1fae5;
-      font-size: 11px; font-weight: 700; white-space: nowrap;
-      transition: background-color .18s ease, color .18s ease;
-    }
-    .nav3d-reset-pill:hover { background: var(--emerald-600); color: #fff; }
-    .nav3d-reset-pill[hidden] { display: none; }
 
-    .diorama-hint {
-      margin-top: 12px; text-align: center;
-      font-size: 12px; font-weight: 500; color: var(--muted);
-      display: flex; align-items: center; justify-content: center; gap: 6px;
-    }
 
     /* ===== Section Header Reusable ===== */
     .sec-head-row {
@@ -436,7 +390,7 @@
     .news-desc { color: var(--muted); font-size: 13.5px; line-height: 1.5; }
     .news-link { margin-top: auto; padding-top: 6px; font-size: 13.5px; font-weight: 600; color: var(--emerald-700); }
 
-    /* ===== Alur Pengajuan (Tab Vendor 13 Tahap vs PGO 3 Tahap) ===== */
+    /* ===== Alur Pengajuan (Route Stepper Selaras Halaman Pengajuan) ===== */
     .flow-tabs {
       display: inline-flex; align-items: center; gap: 4px;
       padding: 4px; border-radius: 14px;
@@ -451,55 +405,84 @@
       background: var(--emerald-800); color: #fff;
       box-shadow: 0 4px 12px -4px rgba(6, 95, 70, .5);
     }
-    .flow-grid {
+    .route-card {
+      background: #fff; border: 1px solid var(--line); border-radius: 22px;
+      padding: 24px 20px;
+      box-shadow: 0 12px 32px -24px rgba(15, 23, 42, .18);
+    }
+    .route-card[hidden] { display: none; }
+    .route-list {
       list-style: none; margin: 0; padding: 0;
-      display: grid; gap: 12px; grid-template-columns: 1fr;
+      display: flex; flex-direction: column; gap: 0;
     }
-    .flow-grid[hidden] { display: none; }
-    .flow-card {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 15px 16px; border-radius: 16px;
-      background: #fff; border: 1px solid var(--line);
-      transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+    .route-step {
+      position: relative;
+      display: flex; align-items: flex-start; gap: 14px;
+      padding: 10px 0;
     }
-    .flow-card:hover {
-      border-color: rgba(16, 185, 129, .45);
-      box-shadow: 0 10px 24px -18px rgba(6, 78, 59, .35);
-      transform: translateY(-2px);
+    .route-step:not(:last-child)::before {
+      content: ""; position: absolute; left: 19px; top: 44px; bottom: -10px; width: 2px;
+      background: linear-gradient(180deg, var(--emerald-500), var(--emerald-100));
     }
-    .flow-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .flow-num {
-      flex: none; width: 34px; height: 34px; border-radius: 10px;
+    .route-node {
+      position: relative; z-index: 2; flex: none;
+      width: 40px; height: 40px; border-radius: 999px;
       display: grid; place-items: center;
-      font-size: 12.5px; font-weight: 800;
+      font-size: 13px; font-weight: 800;
+      background: var(--emerald-50); color: var(--emerald-800);
+      border: 2px solid var(--emerald-500);
+      box-shadow: 0 4px 12px -6px rgba(16, 185, 129, .55);
+      transition: transform .18s ease, background-color .18s ease, color .18s ease;
+    }
+    .route-step:hover .route-node {
+      transform: scale(1.07);
+      background: var(--emerald-700); color: #fff;
+    }
+    .route-step.is-final .route-node {
+      background: linear-gradient(135deg, var(--emerald-800), var(--emerald-600));
+      color: #fff; border-color: var(--emerald-700);
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, .2), 0 8px 18px -6px rgba(6, 95, 70, .6);
+    }
+    .route-meta { padding-top: 3px; min-width: 0; }
+    .route-title { font-size: 13.5px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+    .route-type {
+      display: inline-block; margin-top: 4px;
+      font-size: 11px; font-weight: 600;
+      padding: 2px 8px; border-radius: 999px;
+      background: #f1f5f9; color: var(--slate-700);
+    }
+    .route-step.is-final .route-type {
       background: var(--emerald-50); color: var(--emerald-800);
       border: 1px solid var(--emerald-100);
     }
-    .flow-title { font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.3; }
-    .flow-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .flow-pill {
-      flex: none; font-size: 11px; font-weight: 600;
-      padding: 4px 9px; border-radius: 999px;
-      background: #f1f5f9; color: var(--slate-700); white-space: nowrap;
-    }
-    .flow-card.is-final {
-      grid-column: 1 / -1;
-      background: linear-gradient(120deg, var(--emerald-950), var(--emerald-800));
-      border-color: rgba(16, 185, 129, .35);
-      color: #fff; padding: 18px 20px;
-    }
-    .flow-card.is-final .flow-num {
-      background: rgba(255, 255, 255, .16); color: #fff; border-color: rgba(255, 255, 255, .25);
-    }
-    .flow-card.is-final .flow-title { color: #fff; font-size: 15px; }
-    .flow-card.is-final .flow-sub { color: rgba(209, 250, 229, .85); }
-    .flow-card.is-final .flow-pill {
-      background: rgba(255, 255, 255, .16); color: #ecfdf5; border: 1px solid rgba(255, 255, 255, .24);
-    }
-    .pgo-grid { grid-template-columns: 1fr; }
-    .pgo-note {
-      margin-top: 14px; font-size: 13px; color: var(--muted);
-      display: flex; align-items: center; gap: 8px;
+    .route-s-wrap { display: none; }
+
+    @media (min-width: 960px) {
+      .route-card { padding: 34px 28px 30px; }
+      .route-row {
+        position: relative;
+        display: grid; gap: 8px;
+        list-style: none; margin: 0; padding: 0;
+      }
+      .route-row.is-7 { grid-template-columns: repeat(7, 1fr); }
+      .route-row.is-6 { grid-template-columns: repeat(6, 1fr); }
+      .route-row.is-3 { grid-template-columns: repeat(3, 1fr); max-width: 780px; margin: 0 auto; }
+      .route-row .route-step {
+        flex-direction: column; align-items: center; text-align: center;
+        gap: 10px; padding: 0 4px;
+      }
+      .route-row .route-step::before { display: none; }
+      .route-row .route-step:not(:last-child)::after {
+        content: ""; position: absolute; top: 19px; left: calc(50% + 22px); right: calc(-50% + 14px);
+        height: 2px; background: linear-gradient(90deg, var(--emerald-500), #a7f3d0);
+        z-index: 1;
+      }
+      .route-row .route-meta { padding-top: 0; }
+      .route-row .route-title { font-size: 12.5px; line-height: 1.32; }
+      .route-s-wrap {
+        display: block; position: relative; height: 42px; margin: 4px 0;
+      }
+      .route-s-svg { width: 100%; height: 100%; overflow: visible; }
     }
 
     /* ===== Poster K3 ===== */
@@ -538,27 +521,34 @@
     }
     .cta .btn:hover { background: var(--emerald-50); transform: translateY(-1px); }
 
-    /* ===== Footer ===== */
+    /* ===== Footer Hitam Elegan ===== */
     .footer {
-      border-top: 1px solid var(--line); background: #fff;
-      padding-block: 32px calc(32px + env(safe-area-inset-bottom, 0px));
-      color: var(--muted); font-size: 13px;
+      border-top: 1px solid rgba(255, 255, 255, .08);
+      background: #090d12;
+      padding-block: 36px calc(36px + env(safe-area-inset-bottom, 0px));
+      color: #94a3b8; font-size: 13px;
     }
     .footer-top {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 20px; padding-bottom: 20px; border-bottom: 1px solid #f1f5f9;
+      gap: 20px; padding-bottom: 22px; border-bottom: 1px solid rgba(255, 255, 255, .08);
     }
+    .footer .logo-capsule {
+      background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .14);
+    }
+    .footer .brand-title { color: #f8fafc; }
+    .footer .brand-sub { color: #94a3b8; }
     .footer-motto {
-      display: inline-flex; align-items: center; gap: 6px; margin-top: 6px;
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 8px;
       padding: 4px 10px; border-radius: 999px;
-      background: var(--emerald-50); color: var(--emerald-700);
+      background: rgba(16, 185, 129, .14); color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, .24);
       font-size: 11.5px; font-weight: 600;
     }
-    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; font-weight: 600; color: var(--slate-700); }
-    .footer-links a:hover { color: var(--emerald-700); }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; font-weight: 600; color: #cbd5e1; }
+    .footer-links a:hover { color: #34d399; }
     .footer-bottom {
-      margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px;
-      align-items: center; justify-content: space-between; font-size: 12.5px;
+      margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px;
+      align-items: center; justify-content: space-between; font-size: 12.5px; color: #64748b;
     }
 
     /* ===== Reveal saat scroll ===== */
@@ -734,11 +724,8 @@
 
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <span class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Sistem Izin Kerja Digital</span>
-        <h1>Izin kerja yang <em>aman</em>, cepat, dan tertelusur.</h1>
-        <p class="hero-lead">
-          Kelola pengajuan Notifikasi/OP/SPK, Data Kontraktor, JSA, hingga 11 jenis Working Permit dan penerbitan Surat Izin Kerja secara digital di lingkungan PT. Semen Tonasa.
-        </p>
+        <h1 style="margin-top:0">Izin kerja yang <em>aman</em>, cepat, dan tertelusur.</h1>
+        <p class="hero-lead">Pengajuan izin kerja K3 digital Unit OHS PT. Semen Tonasa.</p>
 
         <div class="hero-actions">
           <a href="{{ $portalUrl }}" class="btn btn-primary" data-cursor-hover>
@@ -749,27 +736,11 @@
           </a>
           <a href="#alur" class="btn btn-ghost" data-cursor-hover>Lihat Alur</a>
         </div>
-
-        <div class="hero-stats">
-          <span class="hero-stat">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m9 15 2 2 4-4"/></svg>
-            11 Jenis Working Permit
-          </span>
-          <span class="hero-stat">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-            Tanda Tangan Digital
-          </span>
-          <span class="hero-stat">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-            Tracking Real-Time
-          </span>
-        </div>
       </div>
 
-      {{-- Diorama 3D WebGL Interaktif (Three.js Retina HD ala Sketchfab) --}}
+      {{-- Diorama 3D WebGL Interaktif (Three.js Retina HD Frameless) --}}
       <div class="diorama-col">
         <div class="diorama-shell" id="dioramaShell">
-          {{-- Poster fallback instan saat Three.js inisialisasi --}}
           <img
             src="{{ asset('images/hero-plant-3d.webp') }}"
             width="920"
@@ -781,13 +752,10 @@
             decoding="async"
           >
 
-          {{-- Kanvas WebGL 3D Asli --}}
           <div class="diorama-canvas-wrap" id="plant3dCanvas" aria-label="Model 3D interaktif Pabrik PT. Semen Tonasa"></div>
-
-          {{-- Layer Pin Anotasi 3D (Selalu tajam di atas kanvas) --}}
           <div class="pins3d-layer" id="pins3dLayer"></div>
 
-          {{-- Kartu Kaca Detail Zona K3 (muncul saat klik pin / navigasi) --}}
+          {{-- Kartu Kaca Detail Zona K3 (muncul saat pin diklik) --}}
           <div class="zone-card" id="zoneCard" role="region" aria-live="polite" aria-label="Detail zona keselamatan kerja">
             <div class="zone-card-top">
               <span class="zone-badge" id="zoneBadge">Zona K3</span>
@@ -799,24 +767,7 @@
             <h3 class="zone-title" id="zoneTitle"></h3>
             <p class="zone-desc" id="zoneDesc"></p>
           </div>
-
-          {{-- Navigasi Zona Bawah ala Sketchfab (◀  1 / 4  ▶) --}}
-          <div class="nav3d-bar" id="nav3dBar" aria-label="Navigasi zona 3D">
-            <button type="button" class="nav3d-btn" id="nav3dPrev" aria-label="Zona sebelumnya" data-cursor-hover>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-            </button>
-            <span class="nav3d-status" id="nav3dStatus">Jelajahi 4 Zona K3</span>
-            <button type="button" class="nav3d-btn" id="nav3dNext" aria-label="Zona berikutnya" data-cursor-hover>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-            </button>
-            <button type="button" class="nav3d-reset-pill" id="nav3dReset" hidden data-cursor-hover>Reset</button>
-          </div>
         </div>
-
-        <p class="diorama-hint">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
-          <span>Seret untuk putar 360&deg; &bull; Scroll untuk zoom HD &bull; Klik nomor 1&ndash;4 untuk fokus zona</span>
-        </p>
       </div>
     </div>
   </section>
@@ -858,14 +809,12 @@
   </section>
   @endif
 
-  {{-- ================= ALUR PENGAJUAN (Tab Vendor 13 Tahap vs Karyawan PGO 3 Tahap) ================= --}}
+  {{-- ================= ALUR PENGAJUAN (Route Stepper Vendor 13 Tahap vs PGO 3 Tahap) ================= --}}
   <section class="section" id="alur">
     <div class="wrap">
       <div class="sec-head-row reveal">
         <div>
-          <span class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Alur Pengajuan</span>
-          <h2>Dari notifikasi sampai Surat Izin Kerja.</h2>
-          <p>Pilih peran Anda untuk melihat tahapan persetujuan yang perlu dilengkapi secara berurutan.</p>
+          <h2 style="margin-top:0">Alur Pengajuan Izin Kerja</h2>
         </div>
 
         <div class="flow-tabs" role="tablist" aria-label="Pilih alur pengajuan">
@@ -878,44 +827,60 @@
         </div>
       </div>
 
-      {{-- Daftar Vendor 13 Tahap --}}
-      <ol class="flow-grid reveal" id="flowVendor" role="tabpanel">
-        @foreach ($vendorSteps as $i => [$title, $type, $sharedPgo])
-          <li class="flow-card {{ $loop->last ? 'is-final' : '' }}">
-            <div class="flow-left">
-              <span class="flow-num">{{ str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) }}</span>
-              <div>
-                <div class="flow-title">{{ $title }}</div>
+      {{-- Route Stepper Vendor 13 Tahap (Baris 1–7 → S-Connector → Baris 8–13) --}}
+      <div class="route-card reveal" id="flowVendor" role="tabpanel">
+        <ol class="route-list route-row is-7">
+          @foreach (array_slice($vendorSteps, 0, 7) as $i => [$title, $type])
+            <li class="route-step">
+              <span class="route-node">{{ $i + 1 }}</span>
+              <div class="route-meta">
+                <div class="route-title">{{ $title }}</div>
+                <span class="route-type">{{ $type }}</span>
+              </div>
+            </li>
+          @endforeach
+        </ol>
+
+        {{-- S-Connector halus dari Tahap 7 (kanan) menuju Tahap 8 (kiri) di desktop --}}
+        <div class="route-s-wrap" aria-hidden="true">
+          <svg class="route-s-svg" viewBox="0 0 1000 42" preserveAspectRatio="none" fill="none">
+            <path d="M 928 0 L 928 14 Q 928 21 916 21 L 95 21 Q 83 21 83 28 L 83 42" stroke="#10b981" stroke-width="2" stroke-dasharray="5 5" opacity=".7"/>
+          </svg>
+        </div>
+
+        <ol class="route-list route-row is-6" start="8">
+          @foreach (array_slice($vendorSteps, 7) as $i => [$title, $type])
+            <li class="route-step {{ $loop->last ? 'is-final' : '' }}">
+              <span class="route-node">
                 @if ($loop->last)
-                  <div class="flow-sub">Diterbitkan secara digital oleh Unit OHS PT. Semen Tonasa setelah seluruh tahap disetujui.</div>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                @else
+                  {{ $i + 8 }}
                 @endif
+              </span>
+              <div class="route-meta">
+                <div class="route-title">{{ $title }}</div>
+                <span class="route-type">{{ $type }}</span>
               </div>
-            </div>
-            <span class="flow-pill">{{ $type }}</span>
-          </li>
-        @endforeach
-      </ol>
+            </li>
+          @endforeach
+        </ol>
+      </div>
 
-      {{-- Daftar Karyawan PGO 3 Tahap --}}
-      <ol class="flow-grid pgo-grid" id="flowPgo" role="tabpanel" hidden>
-        @foreach ($pgoSteps as $i => [$title, $type, $desc])
-          <li class="flow-card">
-            <div class="flow-left">
-              <span class="flow-num">{{ str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) }}</span>
-              <div>
-                <div class="flow-title">{{ $title }}</div>
-                <div class="flow-sub">{{ $desc }}</div>
+      {{-- Route Stepper Karyawan PGO 3 Tahap --}}
+      <div class="route-card" id="flowPgo" role="tabpanel" hidden>
+        <ol class="route-list route-row is-3">
+          @foreach ($pgoSteps as $i => [$title, $type])
+            <li class="route-step {{ $loop->last ? 'is-final' : '' }}">
+              <span class="route-node">{{ $i + 1 }}</span>
+              <div class="route-meta">
+                <div class="route-title">{{ $title }}</div>
+                <span class="route-type">{{ $type }}</span>
               </div>
-            </div>
-            <span class="flow-pill">{{ $type }}</span>
-          </li>
-        @endforeach
-      </ol>
-
-      <p class="pgo-note reveal">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--emerald-600);flex:none" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-        <span>Setiap tahap memerlukan verifikasi Admin K3 sebelum membuka tahap berikutnya.</span>
-      </p>
+            </li>
+          @endforeach
+        </ol>
+      </div>
     </div>
   </section>
 
@@ -1146,15 +1111,13 @@
 
 {{-- Inisialisasi Modul Diorama 3D WebGL (Three.js) --}}
 <script type="module">
-import { initPlantDiorama3D } from '{{ asset('js/plant-diorama-3d.js') }}?v=2';
+import { initPlantDiorama3D } from '{{ asset('js/plant-diorama-3d.js') }}?v=3';
 
 const shell = document.getElementById('dioramaShell');
 const zoneBadge = document.getElementById('zoneBadge');
 const zoneTitle = document.getElementById('zoneTitle');
 const zoneDesc = document.getElementById('zoneDesc');
 const zoneReset = document.getElementById('zoneReset');
-const navStatus = document.getElementById('nav3dStatus');
-const navReset = document.getElementById('nav3dReset');
 
 const zones = @json($hotspots);
 
@@ -1167,8 +1130,6 @@ const diorama = initPlantDiorama3D({
   onZoneChange(zone) {
     if (!zone) {
       shell?.classList.remove('is-zoomed');
-      if (navStatus) navStatus.textContent = 'Jelajahi 4 Zona K3';
-      if (navReset) navReset.hidden = true;
       return;
     }
     if (zoneBadge) {
@@ -1177,16 +1138,11 @@ const diorama = initPlantDiorama3D({
     }
     if (zoneTitle) zoneTitle.textContent = zone.title || '';
     if (zoneDesc) zoneDesc.textContent = zone.desc || '';
-    if (navStatus) navStatus.textContent = `${zone.index + 1} / ${zones.length} · ${zone.label}`;
-    if (navReset) navReset.hidden = false;
     shell?.classList.add('is-zoomed');
   },
 });
 
 if (diorama) {
-  document.getElementById('nav3dPrev')?.addEventListener('click', () => diorama.stepZone(-1));
-  document.getElementById('nav3dNext')?.addEventListener('click', () => diorama.stepZone(1));
-  navReset?.addEventListener('click', () => diorama.resetView());
   zoneReset?.addEventListener('click', () => diorama.resetView());
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && diorama.getActiveZone()) diorama.resetView();
