@@ -238,144 +238,86 @@
     .hero-stat { display: inline-flex; align-items: center; gap: 7px; }
     .hero-stat svg { width: 16px; height: 16px; color: var(--emerald-600); flex: none; }
 
-    /* ===== 3D Isometric Plant Stage + Zoom + Hotspot + Animasi ===== */
-    .diorama-col { position: relative; }
+    /* ===== Real-Time 3D WebGL Diorama Stage (Retina HD, Zero Clipping) ===== */
+    .diorama-col { position: relative; z-index: 4; }
     .diorama-shell {
-      position: relative; width: 100%; max-width: 580px; margin: 0 auto;
-      aspect-ratio: 920 / 795;
-      perspective: 1100px; perspective-origin: 50% 45%;
-      border-radius: 26px;
-      overflow: hidden;
-      touch-action: pan-y; user-select: none; -webkit-user-select: none;
+      position: relative; width: 100%; max-width: 640px; margin: 0 auto;
+      aspect-ratio: 1.06 / 1;
+      min-height: 360px;
+      border-radius: 28px;
+      background: radial-gradient(circle at 52% 48%, rgba(255, 255, 255, .92) 0%, rgba(236, 253, 245, .62) 60%, rgba(241, 245, 249, .35) 100%);
+      border: 1px solid rgba(203, 213, 225, .75);
+      box-shadow: 0 26px 56px -28px rgba(6, 78, 59, .24), inset 0 1px 0 rgba(255, 255, 255, .9);
+      overflow: visible;
+      user-select: none; -webkit-user-select: none;
     }
-    .diorama-shell.is-zoomed {
-      background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .92), rgba(236, 253, 245, .85));
-      border: 1px solid rgba(167, 243, 208, .85);
-      box-shadow: 0 24px 54px -26px rgba(6, 78, 59, .32);
+    .diorama-canvas-wrap {
+      position: absolute; inset: 0; z-index: 2;
+      border-radius: 27px; overflow: hidden;
+      cursor: grab;
     }
-    .diorama-zoom {
-      position: absolute; inset: 0;
-      transform-origin: var(--zx, 50%) var(--zy, 50%);
-      transform: scale(var(--zs, 1));
-      transition: transform .65s cubic-bezier(.22, 1, .36, 1), transform-origin .5s ease;
-      transform-style: preserve-3d;
-      will-change: transform;
+    .diorama-canvas-wrap:active { cursor: grabbing; }
+    .diorama-fallback {
+      position: absolute; inset: 8%; width: 84%; height: 84%;
+      object-fit: contain; pointer-events: none; z-index: 1;
+      transition: opacity .45s ease;
     }
-    .diorama-stage {
-      position: absolute; inset: 0;
-      transform-style: preserve-3d;
-      transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-      will-change: transform;
-    }
-    .diorama-float {
-      position: absolute; inset: 0;
-      transform-style: preserve-3d;
-      animation: dioramaFloat 7s ease-in-out infinite;
-    }
-    .diorama-shell.is-zoomed .diorama-float,
-    .diorama-shell.is-paused .diorama-float,
-    .diorama-shell.is-paused .steam-wisp,
-    .diorama-shell.is-paused .kiln-glow,
-    .diorama-shell.is-paused .pin-pulse {
-      animation-play-state: paused;
-    }
-    .diorama-glow {
-      position: absolute; inset: 12% 10% 8%;
-      border-radius: 50%;
-      background: radial-gradient(closest-side, rgba(16, 185, 129, .22), transparent 72%);
-      transform: translateZ(-35px);
-      pointer-events: none;
-    }
-    .diorama-img {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      object-fit: contain;
-      transform: translateZ(16px);
-      filter: drop-shadow(0 26px 30px rgba(6, 78, 59, .18));
-      pointer-events: none;
-    }
+    .diorama-fallback.is-hidden { opacity: 0; }
 
-    /* Animasi Halus di Atas Pabrik (Asap Preheater & Kilau Kiln) */
-    .steam-emitter {
-      position: absolute; left: 60%; top: 9%; width: 54px; height: 64px;
-      transform: translate(-50%, -85%) translateZ(24px);
-      pointer-events: none;
+    /* Layer Pin Anotasi 3D (Selalu di Atas Kanvas & Tajam HD) */
+    .pins3d-layer {
+      position: absolute; inset: 0; z-index: 20;
+      pointer-events: none; overflow: visible;
     }
-    .steam-wisp {
-      position: absolute; left: 50%; bottom: 0;
-      width: 20px; height: 20px; margin-left: -10px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 255, 255, .85), rgba(209, 250, 229, .25) 60%, transparent 75%);
-      filter: blur(4px);
-      animation: steamRise 4.2s ease-out infinite;
-    }
-    .steam-wisp:nth-child(2) { left: 62%; width: 16px; height: 16px; animation-delay: 1.4s; animation-duration: 4.8s; }
-    .steam-wisp:nth-child(3) { left: 42%; width: 22px; height: 22px; animation-delay: 2.7s; animation-duration: 4.5s; }
-
-    .kiln-glow {
-      position: absolute; left: 71.5%; top: 43%;
-      width: 11%; height: 8%;
-      transform: translate(-50%, -50%) rotate(28deg) translateZ(22px);
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(251, 146, 60, .58) 0%, rgba(245, 158, 11, .22) 55%, transparent 75%);
-      filter: blur(5px);
-      pointer-events: none;
-      animation: kilnPulse 2.8s ease-in-out infinite;
-    }
-
-    /* 4 Pin Hotspot Interaktif (Lapisan Depan 3D Parallax) */
-    .hotspot {
-      position: absolute; left: var(--hx); top: var(--hy);
-      transform: translate(-50%, -50%) translateZ(52px);
-      z-index: 12;
+    .pin3d {
+      position: absolute; top: 0; left: 0;
+      pointer-events: auto;
       display: inline-flex; align-items: center; gap: 6px;
-      padding: 5px 10px 5px 6px;
+      padding: 4px 10px 4px 4px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, .92);
-      background: rgba(255, 255, 255, .90);
+      border: 1.5px solid rgba(255, 255, 255, .95);
+      background: rgba(15, 23, 42, .84);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
-      box-shadow: 0 10px 24px -8px rgba(15, 23, 42, .28);
-      font-size: 11.5px; font-weight: 700; color: var(--ink);
-      white-space: nowrap;
-      transition: transform .22s ease, background-color .2s ease, box-shadow .2s ease, opacity .25s ease;
+      color: #fff;
+      font-size: 11.5px; font-weight: 700; white-space: nowrap;
+      box-shadow: 0 10px 24px -6px rgba(15, 23, 42, .38);
+      transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease, opacity .25s ease;
+      will-change: transform;
     }
-    .hotspot:hover {
-      transform: translate(-50%, -50%) translateZ(64px) scale(1.06);
-      background: #fff;
-      box-shadow: 0 14px 30px -8px rgba(6, 95, 70, .35);
+    .pin3d:hover {
+      background: var(--emerald-800);
+      border-color: #a7f3d0;
+      box-shadow: 0 14px 28px -6px rgba(6, 95, 70, .48);
+      z-index: 25;
     }
-    .hotspot.is-active {
-      background: var(--emerald-800); color: #fff;
-      border-color: rgba(167, 243, 208, .9);
+    .pin3d.is-active {
+      background: var(--emerald-700);
+      border-color: #fff;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, .28), 0 14px 28px -6px rgba(6, 95, 70, .5);
+      z-index: 26;
     }
-    .diorama-shell.is-zoomed .hotspot:not(.is-active) {
-      opacity: .22; pointer-events: none;
-    }
-    .pin-dot {
-      position: relative; width: 10px; height: 10px; border-radius: 50%; flex: none;
+    .pin3d-num {
+      width: 21px; height: 21px; border-radius: 50%; flex: none;
+      display: grid; place-items: center;
       background: var(--pin-color, var(--emerald-500));
+      color: #fff; font-size: 11px; font-weight: 800;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, .28);
     }
-    .pin-pulse {
-      position: absolute; inset: -4px; border-radius: 50%;
-      border: 2px solid var(--pin-color, var(--emerald-500));
-      opacity: .75;
-      animation: pinPulse 2.2s cubic-bezier(0, 0, .2, 1) infinite;
-    }
-    .hotspot.is-active .pin-dot { background: #34d399; }
-    .hotspot.is-active .pin-pulse { border-color: #a7f3d0; }
+    .pin3d-label { padding-right: 2px; }
 
-    /* Kartu Info Kaca Saat Zoom-In */
+    /* Kartu Info Kaca Mengambang (Atas Kiri agar Tidak Menutupi Objek 3D) */
     .zone-card {
-      position: absolute; left: 16px; right: 16px; bottom: 16px; z-index: 30;
-      padding: 16px 18px; border-radius: 18px;
-      background: rgba(255, 255, 255, .94);
+      position: absolute; top: 14px; left: 14px; right: 14px; max-width: 340px; z-index: 30;
+      padding: 13px 15px; border-radius: 16px;
+      background: rgba(255, 255, 255, .92);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border: 1px solid rgba(226, 232, 240, .95);
-      box-shadow: 0 20px 44px -14px rgba(15, 23, 42, .25);
+      box-shadow: 0 18px 40px -14px rgba(15, 23, 42, .24);
       opacity: 0; pointer-events: none;
-      transform: translateY(14px);
-      transition: opacity .28s ease, transform .28s ease;
+      transform: translateY(-8px);
+      transition: opacity .26s ease, transform .26s ease;
     }
     .diorama-shell.is-zoomed .zone-card {
       opacity: 1; pointer-events: auto; transform: translateY(0);
@@ -392,32 +334,54 @@
     .zone-badge[data-tone="amber"] { background: var(--amber-soft); color: #92400e; }
     .zone-badge[data-tone="blue"] { background: var(--blue-soft); color: #1d4ed8; }
     .zone-reset {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 5px 10px; border-radius: 10px;
-      font-size: 11.5px; font-weight: 600; color: var(--slate-700);
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 9px; border-radius: 9px;
+      font-size: 11px; font-weight: 600; color: var(--slate-700);
       background: #f1f5f9; border: 1px solid var(--line);
       transition: background-color .18s ease, color .18s ease;
     }
     .zone-reset:hover { background: #e2e8f0; color: var(--ink); }
-    .zone-title { margin-top: 8px; font-size: 15.5px; font-weight: 700; color: var(--ink); }
-    .zone-desc { margin-top: 4px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+    .zone-title { margin-top: 7px; font-size: 14.5px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+    .zone-desc { margin-top: 4px; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+
+    /* Navigasi Bawah ala Sketchfab (◀  1 / 4 · Zona  ▶) */
+    .nav3d-bar {
+      position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 30;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, .82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, .16);
+      box-shadow: 0 12px 28px -8px rgba(15, 23, 42, .4);
+      color: #fff; font-size: 12px; font-weight: 600;
+      max-width: calc(100% - 24px);
+    }
+    .nav3d-btn {
+      width: 28px; height: 28px; border-radius: 50%; border: 0;
+      background: rgba(255, 255, 255, .12); color: #fff;
+      display: grid; place-items: center; flex: none;
+      transition: background-color .18s ease;
+    }
+    .nav3d-btn:hover { background: var(--emerald-600); }
+    .nav3d-status {
+      padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      min-width: 118px; text-align: center; font-variant-numeric: tabular-nums;
+    }
+    .nav3d-reset-pill {
+      padding: 5px 10px; border-radius: 999px; border: 0;
+      background: rgba(16, 185, 129, .24); color: #d1fae5;
+      font-size: 11px; font-weight: 700; white-space: nowrap;
+      transition: background-color .18s ease, color .18s ease;
+    }
+    .nav3d-reset-pill:hover { background: var(--emerald-600); color: #fff; }
+    .nav3d-reset-pill[hidden] { display: none; }
 
     .diorama-hint {
-      margin-top: 10px; text-align: center;
+      margin-top: 12px; text-align: center;
       font-size: 12px; font-weight: 500; color: var(--muted);
       display: flex; align-items: center; justify-content: center; gap: 6px;
-    }
-
-    @keyframes dioramaFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-    @keyframes steamRise {
-      0% { transform: translateY(0) scale(.55); opacity: 0; }
-      25% { opacity: .75; }
-      100% { transform: translateY(-48px) translateX(8px) scale(1.65); opacity: 0; }
-    }
-    @keyframes kilnPulse { 0%, 100% { opacity: .45; } 50% { opacity: .95; } }
-    @keyframes pinPulse {
-      0% { transform: scale(.85); opacity: .8; }
-      100% { transform: scale(1.95); opacity: 0; }
     }
 
     /* ===== Section Header Reusable ===== */
@@ -637,6 +601,15 @@
       .js .reveal { opacity: 1; transform: none; transition: none; }
     }
   </style>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
 </head>
 
 @php
@@ -677,9 +650,10 @@
           'tone' => 'emerald',
           'title' => 'Permit Ketinggian & Perancah',
           'desc' => 'Wajib verifikasi sertifikasi AK3, kelayakan full-body harness, dan persetujuan Admin K3 sebelum bekerja di ketinggian.',
-          'x' => '26%',
-          'y' => '24%',
           'color' => '#10b981',
+          'anchor' => [-3.1, 4.75, -0.85],
+          'camPos' => [1.8, 5.2, 5.0],
+          'camTarget' => [-2.85, 2.35, -1.35],
       ],
       [
           'id' => 'kiln',
@@ -688,9 +662,10 @@
           'tone' => 'amber',
           'title' => 'Permit Risiko Panas & Gas Panas',
           'desc' => 'Wajib JSA terverifikasi, pengukuran paparan gas/suhu area, serta checklist APD tahan panas sebelum pengerjaan.',
-          'x' => '72%',
-          'y' => '43%',
           'color' => '#f59e0b',
+          'anchor' => [2.55, 2.35, 0.25],
+          'camPos' => [7.8, 4.4, 5.0],
+          'camTarget' => [2.5, 1.8, -0.45],
       ],
       [
           'id' => 'gardu',
@@ -699,9 +674,10 @@
           'tone' => 'blue',
           'title' => 'Permit Listrik Tegangan Tinggi',
           'desc' => 'Memerlukan prosedur LOTO (Lockout/Tagout), isolasi daya, dan otorisasi personel berkompeten K3 Listrik.',
-          'x' => '38%',
-          'y' => '58%',
           'color' => '#2563eb',
+          'anchor' => [-2.9, 2.05, 1.38],
+          'camPos' => [-0.1, 3.8, 6.8],
+          'camTarget' => [-2.85, 0.85, 1.38],
       ],
       [
           'id' => 'gerbang',
@@ -710,9 +686,10 @@
           'tone' => 'emerald',
           'title' => 'SIK Terbit & Tanda Tangan Digital',
           'desc' => 'Seluruh dokumen izin kerja terpantau real-time dan diterbitkan secara digital oleh Unit OHS PT. Semen Tonasa.',
-          'x' => '64%',
-          'y' => '56%',
           'color' => '#059669',
+          'anchor' => [2.85, 2.35, 2.95],
+          'camPos' => [7.0, 3.4, 7.6],
+          'camTarget' => [2.75, 0.9, 3.05],
       ],
   ];
 @endphp
@@ -788,75 +765,56 @@
         </div>
       </div>
 
-      {{-- Visual 3D Isometrik Miniatur Pabrik + Zoom Hotspot --}}
+      {{-- Diorama 3D WebGL Interaktif (Three.js Retina HD ala Sketchfab) --}}
       <div class="diorama-col">
         <div class="diorama-shell" id="dioramaShell">
-          <div class="diorama-zoom" id="dioramaZoom">
-            <div class="diorama-stage" id="dioramaStage">
-              <div class="diorama-float">
-                <div class="diorama-glow" aria-hidden="true"></div>
+          {{-- Poster fallback instan saat Three.js inisialisasi --}}
+          <img
+            src="{{ asset('images/hero-plant-3d.webp') }}"
+            width="920"
+            height="795"
+            alt="Miniatur 3D Pabrik PT. Semen Tonasa dengan zona keselamatan kerja K3"
+            class="diorama-fallback"
+            id="dioramaFallback"
+            fetchpriority="high"
+            decoding="async"
+          >
 
-                <img
-                  src="{{ asset('images/hero-plant-3d.webp') }}"
-                  width="920"
-                  height="795"
-                  alt="Miniatur 3D Pabrik PT. Semen Tonasa dengan zona keselamatan kerja K3"
-                  class="diorama-img"
-                  fetchpriority="high"
-                  decoding="async"
-                >
+          {{-- Kanvas WebGL 3D Asli --}}
+          <div class="diorama-canvas-wrap" id="plant3dCanvas" aria-label="Model 3D interaktif Pabrik PT. Semen Tonasa"></div>
 
-                {{-- Animasi uap halus di cerobong preheater --}}
-                <div class="steam-emitter" aria-hidden="true">
-                  <span class="steam-wisp"></span>
-                  <span class="steam-wisp"></span>
-                  <span class="steam-wisp"></span>
-                </div>
+          {{-- Layer Pin Anotasi 3D (Selalu tajam di atas kanvas) --}}
+          <div class="pins3d-layer" id="pins3dLayer"></div>
 
-                {{-- Pendaran hangat di rotary kiln --}}
-                <div class="kiln-glow" aria-hidden="true"></div>
-
-                {{-- 4 Pin Hotspot Interaktif --}}
-                @foreach ($hotspots as $spot)
-                  <button
-                    type="button"
-                    class="hotspot"
-                    style="--hx: {{ $spot['x'] }}; --hy: {{ $spot['y'] }}; --pin-color: {{ $spot['color'] }};"
-                    data-spot="{{ $spot['id'] }}"
-                    data-x="{{ $spot['x'] }}"
-                    data-y="{{ $spot['y'] }}"
-                    data-badge="{{ $spot['badge'] }}"
-                    data-tone="{{ $spot['tone'] }}"
-                    data-title="{{ $spot['title'] }}"
-                    data-desc="{{ $spot['desc'] }}"
-                    data-cursor-hover
-                    aria-label="Zoom ke zona {{ $spot['label'] }}: {{ $spot['title'] }}"
-                  >
-                    <span class="pin-dot" aria-hidden="true"><span class="pin-pulse"></span></span>
-                    <span>{{ $spot['label'] }}</span>
-                  </button>
-                @endforeach
-              </div>
-            </div>
-          </div>
-
-          {{-- Kartu Kaca Info Zona (muncul saat hotspot diklik & zoom-in) --}}
+          {{-- Kartu Kaca Detail Zona K3 (muncul saat klik pin / navigasi) --}}
           <div class="zone-card" id="zoneCard" role="region" aria-live="polite" aria-label="Detail zona keselamatan kerja">
             <div class="zone-card-top">
               <span class="zone-badge" id="zoneBadge">Zona K3</span>
               <button type="button" class="zone-reset" id="zoneReset" data-cursor-hover>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-                <span>Reset View</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                <span>Tutup</span>
               </button>
             </div>
             <h3 class="zone-title" id="zoneTitle"></h3>
             <p class="zone-desc" id="zoneDesc"></p>
           </div>
+
+          {{-- Navigasi Zona Bawah ala Sketchfab (◀  1 / 4  ▶) --}}
+          <div class="nav3d-bar" id="nav3dBar" aria-label="Navigasi zona 3D">
+            <button type="button" class="nav3d-btn" id="nav3dPrev" aria-label="Zona sebelumnya" data-cursor-hover>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <span class="nav3d-status" id="nav3dStatus">Jelajahi 4 Zona K3</span>
+            <button type="button" class="nav3d-btn" id="nav3dNext" aria-label="Zona berikutnya" data-cursor-hover>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+            <button type="button" class="nav3d-reset-pill" id="nav3dReset" hidden data-cursor-hover>Reset</button>
+          </div>
         </div>
 
         <p class="diorama-hint">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6"/><path d="M8 11h6"/></svg>
-          <span>Geser kursor untuk 3D tilt &bull; Klik titik pada pabrik untuk zoom zona</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+          <span>Seret untuk putar 360&deg; &bull; Scroll untuk zoom HD &bull; Klik nomor 1&ndash;4 untuk fokus zona</span>
         </p>
       </div>
     </div>
@@ -1122,119 +1080,31 @@
     start();
   }
 
-  // ===== Interaksi 3D Diorama: Tilt Parallax + Smooth Zoom-In Hotspot =====
-  const shell = document.getElementById('dioramaShell');
-  const zoomLayer = document.getElementById('dioramaZoom');
-  const stage = document.getElementById('dioramaStage');
+  // ===== Efek Spotlight & Ring Kursor Interaktif (Khusus Desktop) =====
   const hero = document.getElementById('hero');
-  const zoneBadge = document.getElementById('zoneBadge');
-  const zoneTitle = document.getElementById('zoneTitle');
-  const zoneDesc = document.getElementById('zoneDesc');
-  const zoneReset = document.getElementById('zoneReset');
-  const hotspots = document.querySelectorAll('.hotspot');
-
-  let zoomed = false;
-  let activeSpotId = null;
-
-  const resetZoom = () => {
-    zoomed = false;
-    activeSpotId = null;
-    if (!shell || !zoomLayer) return;
-    shell.classList.remove('is-zoomed');
-    zoomLayer.style.setProperty('--zs', '1');
-    zoomLayer.style.setProperty('--zx', '50%');
-    zoomLayer.style.setProperty('--zy', '50%');
-    hotspots.forEach((h) => h.classList.remove('is-active'));
-  };
-
-  hotspots.forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const id = btn.dataset.spot;
-      if (activeSpotId === id) {
-        resetZoom();
-        return;
-      }
-      activeSpotId = id;
-      zoomed = true;
-      hotspots.forEach((h) => h.classList.toggle('is-active', h === btn));
-      if (zoneBadge) {
-        zoneBadge.textContent = btn.dataset.badge || 'Zona K3';
-        zoneBadge.dataset.tone = btn.dataset.tone || 'emerald';
-      }
-      if (zoneTitle) zoneTitle.textContent = btn.dataset.title || '';
-      if (zoneDesc) zoneDesc.textContent = btn.dataset.desc || '';
-
-      if (zoomLayer && shell) {
-        zoomLayer.style.setProperty('--zx', btn.dataset.x || '50%');
-        zoomLayer.style.setProperty('--zy', btn.dataset.y || '50%');
-        zoomLayer.style.setProperty('--zs', window.innerWidth < 640 ? '1.32' : '1.46');
-        shell.classList.add('is-zoomed');
-      }
-      if (stage) {
-        stage.style.setProperty('--rx', '0deg');
-        stage.style.setProperty('--ry', '0deg');
-      }
-    });
-  });
-
-  zoneReset?.addEventListener('click', (e) => { e.stopPropagation(); resetZoom(); });
-  document.addEventListener('click', (e) => {
-    if (zoomed && shell && !shell.contains(e.target)) resetZoom();
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && zoomed) resetZoom();
-  });
-
-  // Pause animasi 3D saat keluar viewport / tab disembunyikan
-  let dioramaVisible = true;
-  if (shell && 'IntersectionObserver' in window) {
-    new IntersectionObserver(([e]) => {
-      dioramaVisible = e.isIntersecting;
-      shell.classList.toggle('is-paused', !dioramaVisible);
-    }).observe(shell);
-  }
-  document.addEventListener('visibilitychange', () => {
-    if (shell) shell.classList.toggle('is-paused', document.hidden || !dioramaVisible);
-  });
-
-  // 3D Tilt + Efek Spotlight & Ring Kursor Interaktif (Desktop)
   if (!reduce && finePointer && hero) {
     const glow = document.getElementById('cursorGlow');
     const ring = document.getElementById('cursorRing');
 
-    let tx = 0, ty = 0, cx = 0, cy = 0;
     let gx = -999, gy = -999, cgx = -999, cgy = -999;
     let rx = -999, ry = -999, crx = -999, cry = -999;
     let raf = 0;
 
     const tick = () => {
-      if (dioramaVisible) {
-        cx += (tx - cx) * 0.09;
-        cy += (ty - cy) * 0.09;
-        if (stage && !zoomed) {
-          stage.style.setProperty('--ry', (cx * 11).toFixed(2) + 'deg');
-          stage.style.setProperty('--rx', (-cy * 9).toFixed(2) + 'deg');
-        }
-
-        if (glow && gx > -500) {
-          cgx += (gx - cgx) * 0.14;
-          cgy += (gy - cgy) * 0.14;
-          glow.style.transform = `translate3d(${(cgx - 210).toFixed(1)}px, ${(cgy - 210).toFixed(1)}px, 0)`;
-        }
+      if (glow && gx > -500) {
+        cgx += (gx - cgx) * 0.14;
+        cgy += (gy - cgy) * 0.14;
+        glow.style.transform = `translate3d(${(cgx - 210).toFixed(1)}px, ${(cgy - 210).toFixed(1)}px, 0)`;
       }
-
       if (ring && rx > -500) {
         crx += (rx - crx) * 0.22;
         cry += (ry - cry) * 0.22;
         const half = ring.classList.contains('is-hover') ? 22 : 15;
         ring.style.transform = `translate3d(${(crx - half).toFixed(1)}px, ${(cry - half).toFixed(1)}px, 0)`;
       }
-
-      const movingTilt = dioramaVisible && (Math.abs(tx - cx) > 0.002 || Math.abs(ty - cy) > 0.002);
-      const movingGlow = dioramaVisible && (Math.abs(gx - cgx) > 0.5 || Math.abs(gy - cgy) > 0.5);
+      const movingGlow = Math.abs(gx - cgx) > 0.5 || Math.abs(gy - cgy) > 0.5;
       const movingRing = Math.abs(rx - crx) > 0.4 || Math.abs(ry - cry) > 0.4;
-      raf = (movingTilt || movingGlow || movingRing) ? requestAnimationFrame(tick) : 0;
+      raf = (movingGlow || movingRing) ? requestAnimationFrame(tick) : 0;
     };
     const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
 
@@ -1244,19 +1114,11 @@
       gy = e.clientY - hr.top;
       if (cgx < -500) { cgx = gx; cgy = gy; }
       if (glow) glow.style.opacity = '1';
-
-      if (shell && !zoomed) {
-        const sr = shell.getBoundingClientRect();
-        tx = Math.max(-1, Math.min(1, (e.clientX - (sr.left + sr.width / 2)) / (sr.width / 2)));
-        ty = Math.max(-1, Math.min(1, (e.clientY - (sr.top + sr.height / 2)) / (sr.height / 2)));
-      }
       kick();
     }, { passive: true });
 
     hero.addEventListener('pointerleave', () => {
-      tx = 0; ty = 0;
       if (glow) glow.style.opacity = '0';
-      kick();
     });
 
     window.addEventListener('pointermove', (e) => {
@@ -1270,12 +1132,65 @@
       if (ring) ring.style.opacity = '0';
     });
 
-    document.querySelectorAll('[data-cursor-hover]').forEach((el) => {
-      el.addEventListener('pointerenter', () => ring?.classList.add('is-hover'));
-      el.addEventListener('pointerleave', () => ring?.classList.remove('is-hover'));
+    // Delegasi hover agar pin 3D dinamis juga memicu efek ring kursor
+    document.addEventListener('pointerover', (e) => {
+      if (e.target.closest?.('[data-cursor-hover]')) ring?.classList.add('is-hover');
+    });
+    document.addEventListener('pointerout', (e) => {
+      if (e.target.closest?.('[data-cursor-hover]')) ring?.classList.remove('is-hover');
     });
   }
 })();
+</script>
+
+{{-- Inisialisasi Modul Diorama 3D WebGL (Three.js) --}}
+<script type="module">
+import { initPlantDiorama3D } from '{{ asset('js/plant-diorama-3d.js') }}?v=1';
+
+const shell = document.getElementById('dioramaShell');
+const zoneBadge = document.getElementById('zoneBadge');
+const zoneTitle = document.getElementById('zoneTitle');
+const zoneDesc = document.getElementById('zoneDesc');
+const zoneReset = document.getElementById('zoneReset');
+const navStatus = document.getElementById('nav3dStatus');
+const navReset = document.getElementById('nav3dReset');
+
+const zones = @json($hotspots);
+
+const diorama = initPlantDiorama3D({
+  container: document.getElementById('plant3dCanvas'),
+  pinsLayer: document.getElementById('pins3dLayer'),
+  fallbackImg: document.getElementById('dioramaFallback'),
+  logoUrl: '{{ asset('images/logo-st2.png') }}',
+  zones,
+  onZoneChange(zone) {
+    if (!zone) {
+      shell?.classList.remove('is-zoomed');
+      if (navStatus) navStatus.textContent = 'Jelajahi 4 Zona K3';
+      if (navReset) navReset.hidden = true;
+      return;
+    }
+    if (zoneBadge) {
+      zoneBadge.textContent = zone.badge || 'Zona K3';
+      zoneBadge.dataset.tone = zone.tone || 'emerald';
+    }
+    if (zoneTitle) zoneTitle.textContent = zone.title || '';
+    if (zoneDesc) zoneDesc.textContent = zone.desc || '';
+    if (navStatus) navStatus.textContent = `${zone.index + 1} / ${zones.length} · ${zone.label}`;
+    if (navReset) navReset.hidden = false;
+    shell?.classList.add('is-zoomed');
+  },
+});
+
+if (diorama) {
+  document.getElementById('nav3dPrev')?.addEventListener('click', () => diorama.stepZone(-1));
+  document.getElementById('nav3dNext')?.addEventListener('click', () => diorama.stepZone(1));
+  navReset?.addEventListener('click', () => diorama.resetView());
+  zoneReset?.addEventListener('click', () => diorama.resetView());
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && diorama.getActiveZone()) diorama.resetView();
+  });
+}
 </script>
 
 </body>
