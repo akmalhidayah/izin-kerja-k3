@@ -238,27 +238,28 @@
     .hero-stat { display: inline-flex; align-items: center; gap: 7px; }
     .hero-stat svg { width: 16px; height: 16px; color: var(--emerald-600); flex: none; }
 
-    /* ===== Real-Time 3D WebGL Diorama Stage (Retina HD, Zero Clipping) ===== */
-    .diorama-col { position: relative; z-index: 4; }
+    /* ===== Real-Time 3D WebGL Diorama Stage (Frameless, Floating, Retina HD) ===== */
+    .diorama-col { position: relative; z-index: 4; overflow: visible; }
     .diorama-shell {
-      position: relative; width: 100%; max-width: 640px; margin: 0 auto;
-      aspect-ratio: 1.06 / 1;
+      position: relative; width: 100%; max-width: 660px; margin: 0 auto;
+      aspect-ratio: 1.04 / 1;
       min-height: 360px;
-      border-radius: 28px;
-      background: radial-gradient(circle at 52% 48%, rgba(255, 255, 255, .92) 0%, rgba(236, 253, 245, .62) 60%, rgba(241, 245, 249, .35) 100%);
-      border: 1px solid rgba(203, 213, 225, .75);
-      box-shadow: 0 26px 56px -28px rgba(6, 78, 59, .24), inset 0 1px 0 rgba(255, 255, 255, .9);
+      background: transparent;
+      border: 0;
+      box-shadow: none;
       overflow: visible;
       user-select: none; -webkit-user-select: none;
     }
     .diorama-canvas-wrap {
-      position: absolute; inset: 0; z-index: 2;
-      border-radius: 27px; overflow: hidden;
+      position: absolute; inset: -18px -16px -12px -16px; z-index: 2;
       cursor: grab;
+    }
+    @media (min-width: 900px) {
+      .diorama-canvas-wrap { inset: -34px -44px -20px -44px; }
     }
     .diorama-canvas-wrap:active { cursor: grabbing; }
     .diorama-fallback {
-      position: absolute; inset: 8%; width: 84%; height: 84%;
+      position: absolute; inset: 4%; width: 92%; height: 92%;
       object-fit: contain; pointer-events: none; z-index: 1;
       transition: opacity .45s ease;
     }
@@ -1145,7 +1146,7 @@
 
 {{-- Inisialisasi Modul Diorama 3D WebGL (Three.js) --}}
 <script type="module">
-import { initPlantDiorama3D } from '{{ asset('js/plant-diorama-3d.js') }}?v=1';
+import { initPlantDiorama3D } from '{{ asset('js/plant-diorama-3d.js') }}?v=2';
 
 const shell = document.getElementById('dioramaShell');
 const zoneBadge = document.getElementById('zoneBadge');

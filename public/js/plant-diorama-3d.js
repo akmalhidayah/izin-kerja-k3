@@ -33,8 +33,8 @@ export function initPlantDiorama3D(config) {
   const height = container.clientHeight || 520;
 
   const camera = new THREE.PerspectiveCamera(32, width / height, 0.1, 120);
-  const DEFAULT_CAM_POS = new THREE.Vector3(11.6, 9.2, 12.2);
-  const DEFAULT_TARGET = new THREE.Vector3(0.0, 1.25, 0.1);
+  const DEFAULT_CAM_POS = new THREE.Vector3(2.8, 10.2, 17.4);
+  const DEFAULT_TARGET = new THREE.Vector3(0.0, 1.35, 0.0);
   camera.position.copy(DEFAULT_CAM_POS);
 
   const renderer = new THREE.WebGLRenderer({
@@ -135,6 +135,29 @@ export function initPlantDiorama3D(config) {
 
   const root = new THREE.Group();
   scene.add(root);
+
+  // Soft floating ground shadow below the island
+  const shadowCanvas = document.createElement('canvas');
+  shadowCanvas.width = 256;
+  shadowCanvas.height = 256;
+  const sCtx = shadowCanvas.getContext('2d');
+  const sGrad = sCtx.createRadialGradient(128, 128, 14, 128, 128, 124);
+  sGrad.addColorStop(0, 'rgba(6, 78, 59, 0.24)');
+  sGrad.addColorStop(0.55, 'rgba(6, 78, 59, 0.10)');
+  sGrad.addColorStop(1, 'rgba(6, 78, 59, 0)');
+  sCtx.fillStyle = sGrad;
+  sCtx.fillRect(0, 0, 256, 256);
+  const floatShadow = new THREE.Mesh(
+    new THREE.PlaneGeometry(14.5, 13.0),
+    new THREE.MeshBasicMaterial({
+      map: new THREE.CanvasTexture(shadowCanvas),
+      transparent: true,
+      depthWrite: false,
+    })
+  );
+  floatShadow.rotation.x = -Math.PI / 2;
+  floatShadow.position.y = -1.52;
+  scene.add(floatShadow);
 
   // Helper: Rounded Rectangle Shape
   function roundedRectShape(w, h, r) {
@@ -642,13 +665,19 @@ export function initPlantDiorama3D(config) {
   function updatePins() {
     const w = container.clientWidth;
     const h = container.clientHeight;
-    if (!w || !h) return;
+    const hostRect = pinsLayer ? pinsLayer.getBoundingClientRect() : null;
+    const canvasRect = container.getBoundingClientRect();
+    if (!w || !h || !hostRect) return;
+    const offsetX = canvasRect.left - hostRect.left;
+    const offsetY = canvasRect.top - hostRect.top;
 
     for (const p of pinButtons) {
-      projVec.copy(p.anchor).project(camera);
+      projVec.copy(p.anchor);
+      projVec.y += root.position.y;
+      projVec.project(camera);
       const visible = projVec.z >= -1 && projVec.z <= 1;
-      const sx = (projVec.x * 0.5 + 0.5) * w;
-      const sy = (-projVec.y * 0.5 + 0.5) * h;
+      const sx = offsetX + (projVec.x * 0.5 + 0.5) * w;
+      const sy = offsetY + (-projVec.y * 0.5 + 0.5) * h;
 
       p.btn.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -50%)`;
       p.btn.style.opacity = visible ? '' : '0';
@@ -682,6 +711,12 @@ export function initPlantDiorama3D(config) {
     }
 
     if (!reduceMotion) {
+      // 0. Gentle floating bob for frameless 3D island
+      const bob = Math.sin(elapsed * 1.15) * 0.13;
+      root.position.y = activeZoneId ? root.position.y * 0.9 : bob;
+      const shScale = 1 - root.position.y * 0.18;
+      floatShadow.scale.set(shScale, shScale, 1);
+
       // 1. Rotary Kiln continuous spin
       kilnTubeGroup.rotation.z += dt * 0.55;
 
