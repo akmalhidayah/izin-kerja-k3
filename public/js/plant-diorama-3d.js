@@ -12,6 +12,7 @@ export function initPlantDiorama3D(config) {
     pinsLayer,
     fallbackImg,
     logoUrl,
+    k3LogoUrl,
     zones,
     onZoneChange,
     onReady,
@@ -33,8 +34,8 @@ export function initPlantDiorama3D(config) {
   const height = container.clientHeight || 520;
 
   const camera = new THREE.PerspectiveCamera(32, width / height, 0.1, 120);
-  const DEFAULT_CAM_POS = new THREE.Vector3(2.8, 10.2, 17.4);
-  const DEFAULT_TARGET = new THREE.Vector3(0.0, 1.35, 0.0);
+  const DEFAULT_CAM_POS = new THREE.Vector3(3.6, 12.2, 20.6);
+  const DEFAULT_TARGET = new THREE.Vector3(0.0, 1.45, 0.0);
   camera.position.copy(DEFAULT_CAM_POS);
 
   const renderer = new THREE.WebGLRenderer({
@@ -63,7 +64,7 @@ export function initPlantDiorama3D(config) {
   controls.dampingFactor = 0.065;
   controls.enablePan = false;
   controls.minDistance = 4.2;
-  controls.maxDistance = 24;
+  controls.maxDistance = 28;
   controls.minPolarAngle = 0.28;
   controls.maxPolarAngle = Math.PI / 2 - 0.12;
   controls.rotateSpeed = 0.72;
@@ -511,6 +512,61 @@ export function initPlantDiorama3D(config) {
   addBox(gateGroup, 0.44, 0.34, 2.25, mat.siloWhite, gx, 1.68, gz);
   addBox(gateGroup, 0.48, 0.12, 2.32, mat.emeraldBright, gx, 1.9, gz);
 
+  // Logo K3 Resmi + Papan Nama pada Balok Gerbang K3 (Sisi Depan & Belakang)
+  if (k3LogoUrl) {
+    const k3Img = new Image();
+    k3Img.crossOrigin = 'anonymous';
+    k3Img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = 768;
+      c.height = 144;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      // Logo K3 di kiri
+      const logoSize = 98;
+      const logoX = 64;
+      const logoY = (c.height - logoSize) / 2;
+      ctx.drawImage(k3Img, logoX, logoY, logoSize, logoSize);
+
+      // Garis pemisah tipis emerald
+      ctx.fillStyle = '#10b981';
+      ctx.fillRect(logoX + logoSize + 24, 34, 4, 76);
+
+      // Teks bersih & tegas
+      ctx.fillStyle = '#064e3b';
+      ctx.font = '800 40px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('UTAMAKAN K3', logoX + logoSize + 48, 58);
+
+      ctx.fillStyle = '#047857';
+      ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.fillText('UNIT OHS · PT. SEMEN TONASA', logoX + logoSize + 48, 100);
+
+      const signTex = new THREE.CanvasTexture(c);
+      signTex.colorSpace = THREE.SRGBColorSpace;
+      signTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      const signMat = new THREE.MeshStandardMaterial({
+        map: signTex,
+        roughness: 0.4,
+        metalness: 0.04,
+      });
+      const signGeo = new THREE.PlaneGeometry(2.06, 0.30);
+
+      const frontSign = new THREE.Mesh(signGeo, signMat);
+      frontSign.position.set(gx + 0.224, 1.68, gz);
+      frontSign.rotation.y = Math.PI / 2;
+      gateGroup.add(frontSign);
+
+      const backSign = new THREE.Mesh(signGeo, signMat);
+      backSign.position.set(gx - 0.224, 1.68, gz);
+      backSign.rotation.y = -Math.PI / 2;
+      gateGroup.add(backSign);
+    };
+    k3Img.src = k3LogoUrl;
+  }
+
   // Boom barrier post & arm
   addBox(gateGroup, 0.14, 0.52, 0.14, mat.safetyYellow, gx - 0.45, 0.26, gz + 0.74);
   const boomArm = addBox(gateGroup, 0.05, 0.05, 1.1, mat.safetyRed, gx - 0.45, 0.46, gz + 0.2);
@@ -610,7 +666,8 @@ export function initPlantDiorama3D(config) {
   let activeZoneId = null;
   let flyAnim = null;
 
-  function startFly(toPos, toTarget, duration = 900) {
+  function startFly(toPos, toTarget, duration = 900, resumeAutoRotate = false) {
+    controls.autoRotate = false;
     flyAnim = {
       startTime: performance.now(),
       duration: reduceMotion ? 1 : duration,
@@ -618,6 +675,7 @@ export function initPlantDiorama3D(config) {
       toPos: toPos.clone(),
       fromTarget: controls.target.clone(),
       toTarget: toTarget.clone(),
+      resumeAutoRotate,
     };
   }
 
@@ -629,16 +687,14 @@ export function initPlantDiorama3D(config) {
       return;
     }
     activeZoneId = id;
-    controls.autoRotate = false;
-    startFly(z.camPos, z.camTarget, 920);
+    startFly(z.camPos, z.camTarget, 920, false);
     pinButtons.forEach((p) => p.btn.classList.toggle('is-active', p.id === id));
     if (typeof onZoneChange === 'function') onZoneChange(z);
   }
 
   function resetView() {
     activeZoneId = null;
-    startFly(DEFAULT_CAM_POS, DEFAULT_TARGET, 850);
-    if (!reduceMotion) controls.autoRotate = true;
+    startFly(DEFAULT_CAM_POS, DEFAULT_TARGET, 850, !reduceMotion);
     pinButtons.forEach((p) => p.btn.classList.remove('is-active'));
     if (typeof onZoneChange === 'function') onZoneChange(null);
   }
@@ -675,7 +731,11 @@ export function initPlantDiorama3D(config) {
       projVec.copy(p.anchor);
       projVec.y += root.position.y;
       projVec.project(camera);
-      const visible = projVec.z >= -1 && projVec.z <= 1;
+      const inView =
+        projVec.z >= -1 && projVec.z <= 1 &&
+        projVec.x >= -0.92 && projVec.x <= 0.92 &&
+        projVec.y >= -0.92 && projVec.y <= 0.92;
+      const visible = inView && (!activeZoneId || p.id === activeZoneId);
       const sx = offsetX + (projVec.x * 0.5 + 0.5) * w;
       const sy = offsetY + (-projVec.y * 0.5 + 0.5) * h;
 
@@ -707,7 +767,11 @@ export function initPlantDiorama3D(config) {
       const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
       camera.position.lerpVectors(flyAnim.fromPos, flyAnim.toPos, ease);
       controls.target.lerpVectors(flyAnim.fromTarget, flyAnim.toTarget, ease);
-      if (t >= 1) flyAnim = null;
+      if (t >= 1) {
+        const shouldRotate = flyAnim.resumeAutoRotate;
+        flyAnim = null;
+        if (shouldRotate && !activeZoneId) controls.autoRotate = true;
+      }
     }
 
     if (!reduceMotion) {

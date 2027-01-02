@@ -299,43 +299,63 @@
     }
     .pin3d-label { padding-right: 2px; }
 
-    /* Kartu Info Kaca Mengambang (Atas Kiri agar Tidak Menutupi Objek 3D) */
+    /* Kartu Info Minimalis Frosted-Glass (Bawah Kiri agar Objek 3D Tetap Lapang) */
     .zone-card {
-      position: absolute; top: 14px; left: 14px; right: 14px; max-width: 340px; z-index: 30;
-      padding: 13px 15px; border-radius: 16px;
-      background: rgba(255, 255, 255, .92);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(226, 232, 240, .95);
-      box-shadow: 0 18px 40px -14px rgba(15, 23, 42, .24);
+      position: absolute; bottom: 14px; left: 14px; right: 14px; max-width: 288px; z-index: 30;
+      padding: 12px 14px; border-radius: 16px;
+      background: rgba(255, 255, 255, .86);
+      backdrop-filter: saturate(180%) blur(18px);
+      -webkit-backdrop-filter: saturate(180%) blur(18px);
+      border: 1px solid rgba(255, 255, 255, .92);
+      box-shadow: 0 16px 36px -14px rgba(15, 23, 42, .22), 0 1px 3px rgba(15, 23, 42, .06);
       opacity: 0; pointer-events: none;
-      transform: translateY(-8px);
+      transform: translateY(10px);
       transition: opacity .26s ease, transform .26s ease;
     }
     .diorama-shell.is-zoomed .zone-card {
       opacity: 1; pointer-events: auto; transform: translateY(0);
     }
     .zone-card-top {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
     .zone-badge {
       display: inline-flex; align-items: center; gap: 6px;
-      padding: 3px 10px; border-radius: 999px;
-      font-size: 11px; font-weight: 700;
-      background: var(--emerald-50); color: var(--emerald-700);
+      font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+      color: var(--emerald-700);
     }
-    .zone-badge[data-tone="amber"] { background: var(--amber-soft); color: #92400e; }
-    .zone-badge[data-tone="blue"] { background: var(--blue-soft); color: #1d4ed8; }
+    .zone-badge::before {
+      content: ""; width: 6px; height: 6px; border-radius: 50%; flex: none;
+      background: var(--emerald-500);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, .2);
+    }
+    .zone-badge[data-tone="amber"] { color: #b45309; }
+    .zone-badge[data-tone="amber"]::before { background: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, .2); }
+    .zone-badge[data-tone="blue"] { color: #1d4ed8; }
+    .zone-badge[data-tone="blue"]::before { background: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .18); }
     .zone-reset {
-      display: inline-flex; align-items: center; gap: 4px;
-      padding: 4px 9px; border-radius: 9px;
-      font-size: 11px; font-weight: 600; color: var(--slate-700);
-      background: #f1f5f9; border: 1px solid var(--line);
-      transition: background-color .18s ease, color .18s ease;
+      width: 24px; height: 24px; border-radius: 999px; flex: none;
+      display: grid; place-items: center;
+      color: var(--muted); background: rgba(15, 23, 42, .05); border: 0;
+      transition: background-color .18s ease, color .18s ease, transform .18s ease;
     }
-    .zone-reset:hover { background: #e2e8f0; color: var(--ink); }
-    .zone-title { margin-top: 7px; font-size: 14.5px; font-weight: 700; color: var(--ink); line-height: 1.3; }
-    .zone-desc { margin-top: 4px; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+    .zone-reset:hover { background: rgba(15, 23, 42, .11); color: var(--ink); transform: rotate(90deg); }
+    .zone-title {
+      margin-top: 6px; font-size: 14px; font-weight: 700; letter-spacing: -.015em;
+      color: var(--ink); line-height: 1.28;
+    }
+    .zone-desc {
+      margin-top: 3px; font-size: 12px; color: #475569; line-height: 1.45;
+    }
+    .zone-tags {
+      display: flex; flex-wrap: wrap; gap: 5px;
+      margin-top: 9px; padding-top: 8px;
+      border-top: 1px solid rgba(15, 23, 42, .06);
+    }
+    .zone-tag {
+      font-size: 10.5px; font-weight: 600; color: var(--slate-700);
+      background: rgba(15, 23, 42, .045);
+      padding: 2px 8px; border-radius: 999px;
+    }
 
 
 
@@ -637,10 +657,11 @@
       [
           'id' => 'silo',
           'label' => 'Silo Kembar',
-          'badge' => 'Ketinggian & Perancah',
+          'badge' => 'Ketinggian',
           'tone' => 'emerald',
           'title' => 'Permit Ketinggian & Perancah',
-          'desc' => 'Wajib verifikasi sertifikasi AK3, kelayakan full-body harness, dan persetujuan Admin K3 sebelum bekerja di ketinggian.',
+          'desc' => 'Verifikasi AK3 dan harness sebelum kerja di ketinggian.',
+          'tags' => ['Sertifikasi AK3', 'Full-Body Harness'],
           'color' => '#10b981',
           'anchor' => [-3.1, 4.75, -0.85],
           'camPos' => [1.8, 5.2, 5.0],
@@ -651,8 +672,9 @@
           'label' => 'Rotary Kiln',
           'badge' => 'Area Panas',
           'tone' => 'amber',
-          'title' => 'Permit Risiko Panas & Gas Panas',
-          'desc' => 'Wajib JSA terverifikasi, pengukuran paparan gas/suhu area, serta checklist APD tahan panas sebelum pengerjaan.',
+          'title' => 'Permit Panas & Gas Panas',
+          'desc' => 'JSA aktif, ukur suhu/gas area, dan APD tahan panas.',
+          'tags' => ['JSA & Cek Gas', 'APD Tahan Panas'],
           'color' => '#f59e0b',
           'anchor' => [2.55, 2.35, 0.25],
           'camPos' => [7.8, 4.4, 5.0],
@@ -664,7 +686,8 @@
           'badge' => 'Tegangan Tinggi',
           'tone' => 'blue',
           'title' => 'Permit Listrik Tegangan Tinggi',
-          'desc' => 'Memerlukan prosedur LOTO (Lockout/Tagout), isolasi daya, dan otorisasi personel berkompeten K3 Listrik.',
+          'desc' => 'Wajib isolasi daya LOTO dan personel K3 Listrik.',
+          'tags' => ['Prosedur LOTO', 'Isolasi Daya'],
           'color' => '#2563eb',
           'anchor' => [-2.9, 2.05, 1.38],
           'camPos' => [-0.1, 3.8, 6.8],
@@ -675,8 +698,9 @@
           'label' => 'Gerbang K3',
           'badge' => 'Otorisasi Digital',
           'tone' => 'emerald',
-          'title' => 'SIK Terbit & Tanda Tangan Digital',
-          'desc' => 'Seluruh dokumen izin kerja terpantau real-time dan diterbitkan secara digital oleh Unit OHS PT. Semen Tonasa.',
+          'title' => 'SIK & Tanda Tangan Digital',
+          'desc' => 'Penerbitan izin kerja dan pemantauan real-time Unit OHS.',
+          'tags' => ['SIK Digital', 'TTD Elektronik'],
           'color' => '#059669',
           'anchor' => [2.85, 2.35, 2.95],
           'camPos' => [7.0, 3.4, 7.6],
@@ -755,17 +779,17 @@
           <div class="diorama-canvas-wrap" id="plant3dCanvas" aria-label="Model 3D interaktif Pabrik PT. Semen Tonasa"></div>
           <div class="pins3d-layer" id="pins3dLayer"></div>
 
-          {{-- Kartu Kaca Detail Zona K3 (muncul saat pin diklik) --}}
+          {{-- Kartu Minimalis Detail Zona K3 (muncul saat pin diklik) --}}
           <div class="zone-card" id="zoneCard" role="region" aria-live="polite" aria-label="Detail zona keselamatan kerja">
             <div class="zone-card-top">
               <span class="zone-badge" id="zoneBadge">Zona K3</span>
-              <button type="button" class="zone-reset" id="zoneReset" data-cursor-hover>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-                <span>Tutup</span>
+              <button type="button" class="zone-reset" id="zoneReset" aria-label="Tutup detail zona" data-cursor-hover>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
               </button>
             </div>
             <h3 class="zone-title" id="zoneTitle"></h3>
             <p class="zone-desc" id="zoneDesc"></p>
+            <div class="zone-tags" id="zoneTags"></div>
           </div>
         </div>
       </div>
@@ -1111,12 +1135,13 @@
 
 {{-- Inisialisasi Modul Diorama 3D WebGL (Three.js) --}}
 <script type="module">
-import { initPlantDiorama3D } from '{{ asset('js/plant-diorama-3d.js') }}?v=3';
+import { initPlantDiorama3D } from '{{ asset('js/plant-diorama-3d.js') }}?v=4';
 
 const shell = document.getElementById('dioramaShell');
 const zoneBadge = document.getElementById('zoneBadge');
 const zoneTitle = document.getElementById('zoneTitle');
 const zoneDesc = document.getElementById('zoneDesc');
+const zoneTags = document.getElementById('zoneTags');
 const zoneReset = document.getElementById('zoneReset');
 
 const zones = @json($hotspots);
@@ -1126,6 +1151,7 @@ const diorama = initPlantDiorama3D({
   pinsLayer: document.getElementById('pins3dLayer'),
   fallbackImg: document.getElementById('dioramaFallback'),
   logoUrl: '{{ asset('images/logo-st2.png') }}',
+  k3LogoUrl: '{{ asset('images/logo-k3-128.png') }}',
   zones,
   onZoneChange(zone) {
     if (!zone) {
@@ -1138,6 +1164,14 @@ const diorama = initPlantDiorama3D({
     }
     if (zoneTitle) zoneTitle.textContent = zone.title || '';
     if (zoneDesc) zoneDesc.textContent = zone.desc || '';
+    if (zoneTags) {
+      zoneTags.replaceChildren(...(zone.tags || []).map((t) => {
+        const el = document.createElement('span');
+        el.className = 'zone-tag';
+        el.textContent = t;
+        return el;
+      }));
+    }
     shell?.classList.add('is-zoomed');
   },
 });
