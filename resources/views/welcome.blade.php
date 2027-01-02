@@ -1135,7 +1135,7 @@
 
 {{-- Inisialisasi Modul Diorama 3D WebGL (Three.js) --}}
 <script type="module">
-import { initPlantDiorama3D } from '{{ asset('js/plant-diorama-3d.js') }}?v=4';
+import { initPlantDiorama3D } from '{{ asset('js/plant-diorama-3d.js') }}?v=5';
 
 const shell = document.getElementById('dioramaShell');
 const zoneBadge = document.getElementById('zoneBadge');

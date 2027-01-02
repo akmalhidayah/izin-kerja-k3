@@ -509,62 +509,96 @@ export function initPlantDiorama3D(config) {
   // Emerald & White Archway spanning the main road
   addBox(gateGroup, 0.28, 1.55, 0.28, mat.emeraldDark, gx, 0.775, gz - 0.86);
   addBox(gateGroup, 0.28, 1.55, 0.28, mat.emeraldDark, gx, 0.775, gz + 0.86);
-  addBox(gateGroup, 0.44, 0.34, 2.25, mat.siloWhite, gx, 1.68, gz);
-  addBox(gateGroup, 0.48, 0.12, 2.32, mat.emeraldBright, gx, 1.9, gz);
+  addBox(gateGroup, 0.44, 0.42, 2.28, mat.siloWhite, gx, 1.72, gz);
+  addBox(gateGroup, 0.50, 0.12, 2.36, mat.emeraldBright, gx, 1.98, gz);
 
   // Logo K3 Resmi + Papan Nama pada Balok Gerbang K3 (Sisi Depan & Belakang)
-  if (k3LogoUrl) {
-    const k3Img = new Image();
-    k3Img.crossOrigin = 'anonymous';
-    k3Img.onload = () => {
-      const c = document.createElement('canvas');
-      c.width = 768;
-      c.height = 144;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#f8fafc';
+  {
+    const c = document.createElement('canvas');
+    c.width = 768;
+    c.height = 160;
+    const ctx = c.getContext('2d');
+
+    const drawSignboard = (img) => {
+      ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, c.width, c.height);
 
-      // Logo K3 di kiri
-      const logoSize = 98;
-      const logoX = 64;
+      // Bingkai tipis emerald atas & bawah
+      ctx.fillStyle = '#059669';
+      ctx.fillRect(0, 0, c.width, 6);
+      ctx.fillRect(0, c.height - 6, c.width, 6);
+
+      const logoSize = 114;
+      const logoX = 48;
       const logoY = (c.height - logoSize) / 2;
-      ctx.drawImage(k3Img, logoX, logoY, logoSize, logoSize);
 
-      // Garis pemisah tipis emerald
+      if (img) {
+        ctx.drawImage(img, logoX, logoY, logoSize, logoSize);
+      } else {
+        // Fallback vektor logo K3 instan sambil menunggu gambar termuat
+        const cx = logoX + logoSize / 2;
+        const cy = logoY + logoSize / 2;
+        ctx.strokeStyle = '#047857';
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 38, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#059669';
+        ctx.fillRect(cx - 10, cy - 26, 20, 52);
+        ctx.fillRect(cx - 26, cy - 10, 52, 20);
+      }
+
+      // Garis pemisah emerald
       ctx.fillStyle = '#10b981';
-      ctx.fillRect(logoX + logoSize + 24, 34, 4, 76);
+      ctx.fillRect(logoX + logoSize + 24, 34, 5, 92);
 
-      // Teks bersih & tegas
+      // Teks tegas & terbaca jelas dari jauh maupun dekat
       ctx.fillStyle = '#064e3b';
-      ctx.font = '800 40px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.font = '800 48px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
       ctx.textBaseline = 'middle';
-      ctx.fillText('UTAMAKAN K3', logoX + logoSize + 48, 58);
+      ctx.fillText('UTAMAKAN K3', logoX + logoSize + 48, 62);
 
       ctx.fillStyle = '#047857';
-      ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-      ctx.fillText('UNIT OHS · PT. SEMEN TONASA', logoX + logoSize + 48, 100);
-
-      const signTex = new THREE.CanvasTexture(c);
-      signTex.colorSpace = THREE.SRGBColorSpace;
-      signTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-      const signMat = new THREE.MeshStandardMaterial({
-        map: signTex,
-        roughness: 0.4,
-        metalness: 0.04,
-      });
-      const signGeo = new THREE.PlaneGeometry(2.06, 0.30);
-
-      const frontSign = new THREE.Mesh(signGeo, signMat);
-      frontSign.position.set(gx + 0.224, 1.68, gz);
-      frontSign.rotation.y = Math.PI / 2;
-      gateGroup.add(frontSign);
-
-      const backSign = new THREE.Mesh(signGeo, signMat);
-      backSign.position.set(gx - 0.224, 1.68, gz);
-      backSign.rotation.y = -Math.PI / 2;
-      gateGroup.add(backSign);
+      ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.fillText('UNIT OHS · PT. SEMEN TONASA', logoX + logoSize + 48, 112);
     };
-    k3Img.src = k3LogoUrl;
+
+    drawSignboard(null);
+
+    const signTex = new THREE.CanvasTexture(c);
+    signTex.colorSpace = THREE.SRGBColorSpace;
+    signTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    const signMat = new THREE.MeshStandardMaterial({
+      map: signTex,
+      roughness: 0.38,
+      metalness: 0.04,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+    });
+    const signGeo = new THREE.PlaneGeometry(2.14, 0.37);
+
+    const frontSign = new THREE.Mesh(signGeo, signMat);
+    frontSign.position.set(gx + 0.236, 1.72, gz);
+    frontSign.rotation.y = Math.PI / 2;
+    gateGroup.add(frontSign);
+
+    const backSign = new THREE.Mesh(signGeo, signMat);
+    backSign.position.set(gx - 0.236, 1.72, gz);
+    backSign.rotation.y = -Math.PI / 2;
+    gateGroup.add(backSign);
+
+    if (k3LogoUrl) {
+      const k3Img = new Image();
+      if (/^https?:\/\//i.test(k3LogoUrl) && !k3LogoUrl.startsWith(window.location.origin)) {
+        k3Img.crossOrigin = 'anonymous';
+      }
+      k3Img.onload = () => {
+        drawSignboard(k3Img);
+        signTex.needsUpdate = true;
+      };
+      k3Img.src = k3LogoUrl;
+    }
   }
 
   // Boom barrier post & arm
